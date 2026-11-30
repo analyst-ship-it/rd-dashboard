@@ -339,6 +339,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
           <input id="naName" placeholder="Айнұр Серік">
         </div>
         <div class="field">
+          <label for="naRole">Рөлі</label>
+          <select id="naRole">
+            <option value="ambassador">РД / амбассадор</option>
+            <option value="admin">Әкімші</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="naCode">Промокод</label>
           <input id="naCode" placeholder="AINUR" autocapitalize="characters" spellcheck="false" required>
         </div>
@@ -1001,22 +1008,41 @@ async function adminDo(payload, okText) {
   }
 }
 
+/* Админу промокод не нужен: он видит всех, считать ему нечего.
+   Поэтому поле перестаёт быть обязательным и гаснет. */
+function syncRoleFields() {
+  const isAdmin = $('#naRole').value === 'admin';
+  const code = $('#naCode');
+  code.required = !isAdmin;
+  code.disabled = isAdmin;
+  code.placeholder = isAdmin ? 'әкімшіге керек емес' : 'AINUR';
+  if (isAdmin) code.value = '';
+}
+$('#naRole').addEventListener('change', syncRoleFields);
+syncRoleFields();
+
 $('#newAccForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('#naBtn');
+  const isAdminRole = $('#naRole').value === 'admin';
   btn.disabled = true; btn.textContent = 'Қосылуда…';
   try {
     const r = await api('createAccount', {
       login: $('#naLogin').value,
       name: $('#naName').value,
+      role: $('#naRole').value,
       code: $('#naCode').value,
       phone: $('#naPhone').value,
       region: $('#naRegion').value
     });
-    banner({ kind: 'good', text: 'Аккаунт қосылды. Логин: <code>' + esc(r.login) +
+    banner({ kind: 'good', text: (isAdminRole ? 'Әкімші қосылды' : 'Аккаунт қосылды') +
+      '. Логин: <code>' + esc(r.login) +
       '</code>, уақытша пароль: <code>' + esc(r.tempPassword) + '</code>. ' +
-      'Амбассадорға беріңіз — ол кіргенде ауыстырады. Бұл пароль енді көрсетілмейді.' });
+      (isAdminRole ? 'Жаңа әкімшіге беріңіз' : 'Амбассадорға беріңіз') +
+      ' — ол кіргенде ауыстырады. Бұл пароль енді көрсетілмейді.' });
     ['naLogin', 'naName', 'naCode', 'naPhone', 'naRegion'].forEach(id => { $('#' + id).value = '' });
+    $('#naRole').value = 'ambassador';
+    syncRoleFields();
     await load();
   } catch (err) {
     if (err.code === 'AUTH') return signOut(err.message);
