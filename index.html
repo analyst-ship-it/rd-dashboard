@@ -1089,7 +1089,9 @@ function renderMine(row) {
  */
 function goalMeter(row) {
   const rt = row.rt;
-  const goal = Math.max(1, settings.goal || 100);
+  // План — это выход на второй уровень: в таблице условий колонка «12%»
+  // и названа планом. У кого свои условия, у того и план свой.
+  const goal = rt.own ? rt.t1max + 1 : Math.max(1, settings.goal || 100);
   const sales = row.sales;
   const done = sales >= goal;
   const max = Math.max(goal, sales, rt.t2max + 1);
