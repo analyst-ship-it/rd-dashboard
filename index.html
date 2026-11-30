@@ -120,6 +120,35 @@ tbody tr.row.open{background:rgba(255,211,77,.09)}
 .togo{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:5px}
 .chev{color:var(--muted);font-size:12px}
 
+/* ---------- прогресс к цели ----------
+   Одно значение против предела — это meter: одна шкала, один цвет.
+   Уровни показаны засечками и подписями, а не разными цветами:
+   цветом кодировать порядковую шкалу нельзя. */
+.goal{padding:22px 18px 18px}
+.goal .hero{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.goal .hero b{font-size:52px;font-weight:800;line-height:1;color:var(--yellow);font-variant-numeric:tabular-nums}
+.goal .hero span{font-size:14px;color:var(--muted)}
+.goal .of{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.meter{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:visible}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--yellow);transition:width .4s ease}
+.meter i.done{background:var(--green)}
+.meter .tick{position:absolute;top:-5px;width:2px;height:22px;background:rgba(255,255,255,.28);border-radius:1px}
+.meter .tick.goal{width:3px;height:26px;top:-7px;background:var(--text)}
+.scale span.goalmark b{color:var(--text)}
+.scale span.end{transform:translateX(-100%);text-align:right}
+.scale span.start{transform:none;text-align:left}
+.scale{position:relative;height:34px;margin-top:9px;font-size:11.5px;color:var(--muted)}
+.scale span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.35}
+.scale b{display:block;color:var(--text);font-weight:800;font-size:12.5px}
+.scale span.now b{color:var(--yellow)}
+.goal .state{
+  margin-top:16px;display:flex;align-items:center;gap:9px;font-size:14px;
+  padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)
+}
+.goal .state.done{background:rgba(47,212,122,.12);border-color:rgba(47,212,122,.4)}
+.goal .state .ic{font-size:17px;line-height:1}
+@media(max-width:620px){ .goal .hero b{font-size:42px} }
+
 /* статус точкой И словом — не одним цветом */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .dot.on{background:var(--green)} .dot.offd{background:rgba(255,255,255,.3)}
@@ -264,6 +293,10 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
           <label for="naPhone">Телефон</label>
           <input id="naPhone" placeholder="+7 777 000 00 00" inputmode="tel">
         </div>
+        <div class="field">
+          <label for="naRegion">Аймақ</label>
+          <input id="naRegion" placeholder="Алматы облысы">
+        </div>
         <div class="field" style="display:flex;align-items:flex-end">
           <button class="btn main" type="submit" id="naBtn" style="width:100%">Аккаунт қосу</button>
         </div>
@@ -305,6 +338,10 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
           <label for="p3">3-деңгей, %</label>
           <input id="p3" type="number" min="0" step="1" inputmode="numeric">
         </div>
+        <div class="field">
+          <label for="goal">Мақсат, сатылым</label>
+          <input id="goal" type="number" min="1" step="1" inputmode="numeric">
+        </div>
       </div>
       <p class="note" id="tiersNote"></p>
     </div>
@@ -333,12 +370,12 @@ const LANDING = "https://zerdeli-challenge-kz.vercel.app/";
 /* ===================== */
 
 /* Сыйақы деңгейлері: 1–45 → 10%, 46–66 → 12%, 67+ → 15%. */
-const DEFAULTS = { price: 0, t1max: 45, t2max: 66, p1: 10, p2: 12, p3: 15 };
+const DEFAULTS = { price: 0, t1max: 45, t2max: 66, p1: 10, p2: 12, p3: 15, goal: 100 };
 const STORE_KEY = 'zerdeli_promo_dash_v1';
 const TOKEN_KEY = 'zerdeli_promo_token';
 
 const $ = s => document.querySelector(s);
-const FIELDS = ['price', 't1max', 't2max', 'p1', 'p2', 'p3'];
+const FIELDS = ['price', 't1max', 't2max', 'p1', 'p2', 'p3', 'goal'];
 
 let settings = loadSettings();
 let token = loadToken();
@@ -650,7 +687,7 @@ function renderAccounts() {
     String(a.account).localeCompare(String(b.account), 'kk'));
 
   $('#accBox').innerHTML =
-    '<table><thead><tr><th>Аккаунт</th><th>Логин</th><th>Промокод</th>' +
+    '<table><thead><tr><th>Аккаунт</th><th>Логин</th><th>Промокод</th><th>Аймақ</th>' +
     '<th>Күйі</th><th>Пароль</th><th></th></tr></thead><tbody>' +
     sorted.map(a =>
       '<tr data-login="' + esc(a.login) + '">' +
@@ -660,11 +697,14 @@ function renderAccounts() {
         '<td>' + (a.code
             ? '<span class="code">' + esc(a.code) + '</span>'
             : '<span class="hint" style="color:var(--muted)">жоқ</span>') + '</td>' +
+        '<td style="color:var(--muted);white-space:normal;max-width:220px">' +
+          (a.region ? esc(a.region) : '—') + '</td>' +
         '<td><span class="dot ' + (a.active ? 'on' : 'offd') + '"></span>' +
             (a.active ? 'белсенді' : 'өшірілген') + '</td>' +
         '<td>' + (a.hasPassword ? 'бар' : '<span style="color:var(--red)">жоқ</span>') + '</td>' +
         '<td class="num" style="white-space:nowrap">' +
           '<button class="btn small" data-act="code">Промокод</button> ' +
+          '<button class="btn small" data-act="region">Аймақ</button> ' +
           '<button class="btn small" data-act="toggle">' + (a.active ? 'Өшіру' : 'Қосу') + '</button> ' +
           '<button class="btn small" data-act="reset">Пароль</button>' +
         '</td>' +
@@ -677,6 +717,7 @@ function renderAccounts() {
       const acc = accounts.find(a => a.login === login);
       if (!acc) return;
       if (btn.dataset.act === 'code') editCode(acc);
+      if (btn.dataset.act === 'region') editRegion(acc);
       if (btn.dataset.act === 'toggle') toggleAcc(acc);
       if (btn.dataset.act === 'reset') resetPass(acc);
     });
@@ -688,6 +729,13 @@ async function editCode(acc) {
   if (code === null) return;
   await adminDo({ action: 'updateAccount', login: acc.login, code: code },
                 'Промокод жаңартылды.');
+}
+
+async function editRegion(acc) {
+  const region = prompt('«' + acc.account + '» үшін аймақ:', acc.region || '');
+  if (region === null) return;
+  await adminDo({ action: 'updateAccount', login: acc.login, region: region },
+                'Аймақ жаңартылды.');
 }
 
 async function toggleAcc(acc) {
@@ -731,12 +779,13 @@ $('#newAccForm').addEventListener('submit', async e => {
       login: $('#naLogin').value,
       name: $('#naName').value,
       code: $('#naCode').value,
-      phone: $('#naPhone').value
+      phone: $('#naPhone').value,
+      region: $('#naRegion').value
     });
     banner({ kind: 'good', text: 'Аккаунт қосылды. Логин: <code>' + esc(r.login) +
       '</code>, уақытша пароль: <code>' + esc(r.tempPassword) + '</code>. ' +
       'Амбассадорға беріңіз — ол кіргенде ауыстырады. Бұл пароль енді көрсетілмейді.' });
-    ['naLogin', 'naName', 'naCode', 'naPhone'].forEach(id => { $('#' + id).value = '' });
+    ['naLogin', 'naName', 'naCode', 'naPhone', 'naRegion'].forEach(id => { $('#' + id).value = '' });
     await load();
   } catch (err) {
     if (err.code === 'AUTH') return signOut(err.message);
@@ -771,8 +820,9 @@ function renderMine(row) {
   const link = row.code ? LANDING + '?ref=' + encodeURIComponent(row.code) : '';
 
   $('#tableBox').innerHTML =
-    '<div class="pad" style="padding-bottom:0">' +
-      '<p class="note" style="margin:0 0 14px">' +
+    goalMeter(row) +
+    '<div class="pad" style="padding-top:0">' +
+      '<p class="note" style="margin:0">' +
       (row.code
         ? 'Сіздің промокод: <span class="code">' + esc(row.code) + '</span><br>' +
           'Сілтеме: <code>' + esc(link) + '</code> ' +
@@ -780,20 +830,83 @@ function renderMine(row) {
         : 'Промокод әлі байланбаған.') +
       (row.region ? '<br>Аймақ: ' + esc(row.region) : '') + '</p>' +
     '</div>' +
-    (row.sales > 0
-      ? '<table><thead><tr><th>Көрсеткіш</th><th class="num">Мән</th></tr></thead><tbody>' +
-        '<tr><td>Сатылым</td><td class="num">' + num(row.sales) + '</td></tr>' +
-        (row.revenue > 0
-          ? '<tr><td>Түсім</td><td class="num">' + num(row.revenue) + ' ₸</td></tr>' : '') +
-        '<tr><td>Деңгей</td><td class="num">' + t.n + '-деңгей, ' + t.pct + '%</td></tr>' +
-        '<tr><td>Сыйақы</td><td class="num money">' +
-          (row.payout > 0 ? num(row.payout) + ' ₸' : '—') + '</td></tr>' +
-        '</tbody></table>'
-      : '<div class="state"><b>Әзірге 0 сатылым</b>' +
-        'Сатылым пайда болғанда осы жерде шығады.</div>');
+    '<table><thead><tr><th>Көрсеткіш</th><th class="num">Мән</th></tr></thead><tbody>' +
+      '<tr><td>Сатылым</td><td class="num">' + num(row.sales) + '</td></tr>' +
+      (row.revenue > 0
+        ? '<tr><td>Түсім</td><td class="num">' + num(row.revenue) + ' ₸</td></tr>' : '') +
+      '<tr><td>Деңгей</td><td class="num">' + t.n + '-деңгей, ' + t.pct + '%</td></tr>' +
+      '<tr><td>Сыйақы</td><td class="num money">' +
+        (row.payout > 0 ? num(row.payout) + ' ₸' : '—') + '</td></tr>' +
+    '</tbody></table>';
 
   const btn = $('#copyLink');
   if (btn) btn.addEventListener('click', () => copy(btn, link));
+}
+
+/**
+ * Шкала прогресса к цели.
+ *
+ * Одно значение против предела — это meter: одна шкала и один цвет.
+ * Уровни отмечены засечками и подписями; разными цветами их красить нельзя —
+ * цвет тогда начинает значить порядок, которого в нём нет.
+ *
+ * Длина шкалы считается от цели, уровней и самого результата сразу. Иначе
+ * при цели ниже порога уровня шкала показывала бы один уровень и спорила
+ * с подписью под ней, а результат выше цели упирался бы в край.
+ */
+function goalMeter(row) {
+  const goal = Math.max(1, settings.goal || 100);
+  const sales = row.sales;
+  const done = sales >= goal;
+  const max = Math.max(goal, sales, settings.t2max + 1);
+  const at = v => (v / max * 100);
+
+  // Засечки уровней — те, что попадают внутрь шкалы.
+  const marks = [
+    { at: settings.t1max, pct: settings.p2 },
+    { at: settings.t2max, pct: settings.p3 }
+  ].filter(m => m.at > 0 && m.at < max);
+
+  let ticks = marks.map(m =>
+    '<i class="tick" style="left:' + at(m.at) + '%"></i>').join('');
+  // Цель — отдельная отметка, она не уровень.
+  ticks += '<i class="tick goal" style="left:' + at(goal) + '%"></i>';
+
+  // Подпись — в середину отрезка: это процент, который действует на участке.
+  const bounds = [0].concat(marks.map(m => m.at), [max]);
+  const pcts = [settings.p1].concat(marks.map(m => m.pct));
+  let labels = '';
+  for (let i = 0; i < pcts.length; i++) {
+    const from = bounds[i] + 1, to = bounds[i + 1];
+    const active = sales >= from && (sales <= to || i === pcts.length - 1);
+    labels += '<span' + (active ? ' class="now"' : '') +
+      ' style="left:' + at((bounds[i] + to) / 2) + '%">' +
+      '<b>' + pcts[i] + '%</b>' +
+      (i === pcts.length - 1 ? num(from) + '+' : num(from) + '–' + num(to)) +
+      '</span>';
+  }
+  // У самого края подпись центрировать нельзя — половина уедет за панель.
+  const gp = at(goal);
+  const side = gp > 90 ? ' end' : (gp < 10 ? ' start' : '');
+  labels += '<span class="goalmark' + side + '" style="left:' + gp + '%">' +
+    '<b>' + num(goal) + '</b>мақсат</span>';
+
+  const state = done
+    ? '<div class="state done"><span class="ic">✓</span>' +
+      '<span><b>Мақсат орындалды: ' + num(goal) + ' сатылым.</b> ' +
+      'Әрі қарай әр сатылым ' + row.tier.pct + '% бойынша есептеледі.</span></div>'
+    : '<div class="state"><span class="ic">◷</span>' +
+      '<span>Мақсатқа <b>' + num(goal - sales) + '</b> сатылым қалды. ' +
+      'Қазір ' + row.tier.pct + '% бойынша есептеледі.</span></div>';
+
+  return '<div class="goal">' +
+    '<div class="hero"><b>' + num(sales) + '</b><span>сатылым</span></div>' +
+    '<div class="of">мақсат — ' + num(goal) + '</div>' +
+    '<div class="meter"><i class="' + (done ? 'done' : '') + '" style="width:' +
+      at(sales).toFixed(1) + '%"></i>' + ticks + '</div>' +
+    '<div class="scale">' + labels + '</div>' +
+    state +
+  '</div>';
 }
 
 async function copy(btn, text) {
