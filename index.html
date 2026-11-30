@@ -740,11 +740,28 @@ $('#mats').addEventListener('click', () => {
 });
 
 /* ---------- деңгей ---------- */
-function tierOf(sales) {
-  const { t1max, t2max, p1, p2, p3 } = settings;
-  if (sales <= t1max) return { n: 1, pct: p1, upTo: t1max };
-  if (sales <= t2max) return { n: 2, pct: p2, upTo: t2max };
-  return { n: 3, pct: p3, upTo: Infinity };
+/**
+ * Условия конкретного РД. Пустое поле — берём общее из настроек,
+ * поэтому у региона можно задать только процент, не трогая пороги.
+ */
+function ratesOf(row) {
+  const r = (row && row.rates) || {};
+  const pick = (v, d) => (v === null || v === undefined || v === '') ? d : toNum(v);
+  return {
+    price: pick(r.price, settings.price),
+    t1max: pick(r.t1max, settings.t1max),
+    t2max: pick(r.t2max, settings.t2max),
+    p1: pick(r.p1, settings.p1),
+    p2: pick(r.p2, settings.p2),
+    p3: pick(r.p3, settings.p3),
+    own: !!(row && row.rates)
+  };
+}
+
+function tierOf(sales, rt) {
+  if (sales <= rt.t1max) return { n: 1, pct: rt.p1, upTo: rt.t1max };
+  if (sales <= rt.t2max) return { n: 2, pct: rt.p2, upTo: rt.t2max };
+  return { n: 3, pct: rt.p3, upTo: Infinity };
 }
 
 /* ---------- деректер ---------- */
@@ -775,17 +792,19 @@ function renderError(err) {
 function buildRows() {
   return (data.rows || []).map(r => {
     const sales = toNum(r.sales);
-    const tier = tierOf(sales);
+    const rt = ratesOf(r);
+    const tier = tierOf(sales, rt);
     // Кестеде сома жазылса — соны аламыз, жоқ болса деңгей бойынша санаймыз.
     const own = r.payout !== null && r.payout !== undefined && r.payout !== '';
     return {
+      rt: rt,
       rd: String(r.rd || '').trim() || '—',
       region: String(r.region || '').trim(),
       code: String(r.code || '').trim(),
       sales: sales,
       revenue: toNum(r.revenue),
       tier: tier,
-      payout: own ? toNum(r.payout) : sales * settings.price * tier.pct / 100,
+      payout: own ? toNum(r.payout) : sales * rt.price * tier.pct / 100,
       ownPayout: own,
       linked: !!r.linked
     };
@@ -807,6 +826,7 @@ function render() {
     '<b>' + num(settings.t1max + 1) + '–' + num(settings.t2max) + '</b> → <b>' + settings.p2 + '%</b> · ' +
     '<b>' + num(settings.t2max + 1) + '+</b> → <b>' + settings.p3 + '%</b>. ' +
     'Сыйақы = сатылым саны × бір сатылым құны × пайыз. ' +
+    'Бұл — жалпы шарт: аккаунтта өз деңгейлері жазылса, сол қолданылады. ' +
     'Кестеде <code>payout_kzt</code> толтырылса — сол сома алынады.';
 }
 
@@ -846,7 +866,7 @@ function renderAccounts() {
 
   $('#accBox').innerHTML =
     '<table><thead><tr><th>Аккаунт</th><th>Логин</th><th>Промокод</th><th>Аймақ</th>' +
-    '<th>Күйі</th><th>Пароль</th><th></th></tr></thead><tbody>' +
+    '<th>Сыйақы</th><th>Күйі</th><th>Пароль</th><th></th></tr></thead><tbody>' +
     sorted.map(a =>
       '<tr data-login="' + esc(a.login) + '">' +
         '<td class="acc">' + esc(a.account) +
@@ -857,12 +877,14 @@ function renderAccounts() {
             : '<span class="hint" style="color:var(--muted)">жоқ</span>') + '</td>' +
         '<td style="color:var(--muted);white-space:normal;max-width:220px">' +
           (a.region ? esc(a.region) : '—') + '</td>' +
+        '<td style="font-size:12.5px">' + ratesLabel(a.rates) + '</td>' +
         '<td><span class="dot ' + (a.active ? 'on' : 'offd') + '"></span>' +
             (a.active ? 'белсенді' : 'өшірілген') + '</td>' +
         '<td>' + (a.hasPassword ? 'бар' : '<span style="color:var(--red)">жоқ</span>') + '</td>' +
         '<td class="num" style="white-space:nowrap">' +
           '<button class="btn small" data-act="code">Промокод</button> ' +
           '<button class="btn small" data-act="region">Аймақ</button> ' +
+          '<button class="btn small" data-act="rates">Сыйақы</button> ' +
           '<button class="btn small" data-act="toggle">' + (a.active ? 'Өшіру' : 'Қосу') + '</button> ' +
           '<button class="btn small" data-act="reset">Пароль</button>' +
         '</td>' +
@@ -876,6 +898,7 @@ function renderAccounts() {
       if (!acc) return;
       if (btn.dataset.act === 'code') editCode(acc);
       if (btn.dataset.act === 'region') editRegion(acc);
+      if (btn.dataset.act === 'rates') editRates(acc);
       if (btn.dataset.act === 'toggle') toggleAcc(acc);
       if (btn.dataset.act === 'reset') resetPass(acc);
     });
@@ -894,6 +917,56 @@ async function editRegion(acc) {
   if (region === null) return;
   await adminDo({ action: 'updateAccount', login: acc.login, region: region },
                 'Аймақ жаңартылды.');
+}
+
+/** Короткая подпись условий в списке аккаунтов. */
+function ratesLabel(r) {
+  if (!r) return '<span style="color:var(--muted)">жалпы</span>';
+  const v = k => (r[k] === null || r[k] === undefined || r[k] === '') ? '—' : num(r[k]);
+  return '<span class="pct">' + v('p1') + '/' + v('p2') + '/' + v('p3') + '%</span>' +
+    '<span style="color:var(--muted)"> · ' + v('t1max') + '/' + v('t2max') +
+    (r.price ? ' · ' + num(r.price) + ' ₸' : '') + '</span>';
+}
+
+/**
+ * Условия задаются одной строкой: шек1/шек2/%1/%2/%3/баға.
+ * Шесть полей по очереди — это шесть окон подряд, и на третьем
+ * уже не помнишь, что вводил. Пустая строка возвращает общие настройки.
+ */
+async function editRates(acc) {
+  const r = acc.rates || {};
+  const v = k => (r[k] === null || r[k] === undefined || r[k] === '') ? '' : r[k];
+  const cur = acc.rates
+    ? [v('t1max'), v('t2max'), v('p1'), v('p2'), v('p3'), v('price')].join('/')
+    : [settings.t1max, settings.t2max, settings.p1, settings.p2, settings.p3,
+       settings.price].join('/');
+
+  const raw = prompt(
+    '«' + acc.account + '» үшін шарттар.\n\n' +
+    'Пішімі: шек1/шек2/пайыз1/пайыз2/пайыз3/бір сатылым ₸\n' +
+    'Мысалы: 45/66/10/12/15/120000\n\n' +
+    'Бос қалдырсаңыз — жалпы баптаулар қолданылады.', cur);
+  if (raw === null) return;
+
+  if (!raw.trim()) {
+    await adminDo({ action: 'updateAccount', login: acc.login, rates: null },
+                  'Жалпы баптауларға қайтарылды.');
+    return;
+  }
+
+  const parts = raw.split('/').map(x => x.trim());
+  if (parts.length !== 6 || parts.some(x => x === '' || !isFinite(Number(x)))) {
+    banner({ kind: 'bad', text: 'Пішімі дұрыс емес. Керегі: 45/66/10/12/15/120000' });
+    return;
+  }
+  const [t1max, t2max, p1, p2, p3, price] = parts.map(Number);
+  if (t1max < 1 || t2max <= t1max) {
+    banner({ kind: 'bad', text: 'Шек2 шек1-ден үлкен болуы керек.' });
+    return;
+  }
+  await adminDo({ action: 'updateAccount', login: acc.login,
+                  rates: { t1max, t2max, p1, p2, p3, price } },
+                'Шарттар сақталды.');
 }
 
 async function toggleAcc(acc) {
@@ -1015,16 +1088,17 @@ function renderMine(row) {
  * с подписью под ней, а результат выше цели упирался бы в край.
  */
 function goalMeter(row) {
+  const rt = row.rt;
   const goal = Math.max(1, settings.goal || 100);
   const sales = row.sales;
   const done = sales >= goal;
-  const max = Math.max(goal, sales, settings.t2max + 1);
+  const max = Math.max(goal, sales, rt.t2max + 1);
   const at = v => (v / max * 100);
 
   // Засечки уровней — те, что попадают внутрь шкалы.
   const marks = [
-    { at: settings.t1max, pct: settings.p2 },
-    { at: settings.t2max, pct: settings.p3 }
+    { at: rt.t1max, pct: rt.p2 },
+    { at: rt.t2max, pct: rt.p3 }
   ].filter(m => m.at > 0 && m.at < max);
 
   let ticks = marks.map(m =>
@@ -1034,7 +1108,7 @@ function goalMeter(row) {
 
   // Подпись — в середину отрезка: это процент, который действует на участке.
   const bounds = [0].concat(marks.map(m => m.at), [max]);
-  const pcts = [settings.p1].concat(marks.map(m => m.pct));
+  const pcts = [rt.p1].concat(marks.map(m => m.pct));
   let labels = '';
   for (let i = 0; i < pcts.length; i++) {
     const from = bounds[i] + 1, to = bounds[i + 1];
@@ -1134,7 +1208,7 @@ function table(rows) {
   for (const r of rows) {
     const t = r.tier;
     const togo = t.upTo === Infinity ? null : (t.upTo + 1 - r.sales);
-    const prevMax = t.n === 1 ? 0 : (t.n === 2 ? settings.t1max : settings.t2max);
+    const prevMax = t.n === 1 ? 0 : (t.n === 2 ? r.rt.t1max : r.rt.t2max);
     const span = t.upTo === Infinity ? 1 : (t.upTo - prevMax);
     const done = t.upTo === Infinity ? 1 : Math.min(1, Math.max(0, (r.sales - prevMax) / Math.max(1, span)));
 
