@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Промокод кабинет · Zerdeli</title>
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -30,10 +31,8 @@ body{
 /* ---------- header ---------- */
 header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:24px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.brand b{
-  display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
-  background:var(--yellow);color:#2B1468;font-size:20px;font-weight:800
-}
+/* Логотип Zerdeli App. Буква Z в нём прозрачная — сквозь неё виден фон. */
+.brand .mark{display:block;width:38px;height:38px;border-radius:12px;flex:none}
 .brand span{font-weight:800;font-size:17px;letter-spacing:.2px}
 .brand small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -179,7 +178,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
 <!-- ============================================================ вход -->
 <div class="gate" id="gate" hidden>
   <div>
-    <a class="brand" href="/"><b>Z</b><span>Промокод кабинет<small>zerdeli app</small></span></a>
+    <a class="brand" href="/"><img class="mark" src="logo.png" alt="Zerdeli App" width="38" height="38"><span>Промокод кабинет<small>zerdeli app</small></span></a>
     <form class="card" id="loginForm">
       <h1>Кіру</h1>
       <p class="sub">Логин мен парольді әкімші береді.</p>
@@ -200,7 +199,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
 <!-- =================================================== пароль ауыстыру -->
 <div class="gate" id="pwdGate" hidden>
   <div>
-    <a class="brand" href="/"><b>Z</b><span>Парольді ауыстыру<small>zerdeli app</small></span></a>
+    <a class="brand" href="/"><img class="mark" src="logo.png" alt="Zerdeli App" width="38" height="38"><span>Парольді ауыстыру<small>zerdeli app</small></span></a>
     <form class="card" id="pwdForm">
       <h1>Жаңа пароль</h1>
       <p class="sub" id="pwdSub">Уақытша парольді өзіңіздікіне ауыстырыңыз.</p>
@@ -228,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
 
   <header class="top">
     <a class="brand" href="/">
-      <b>Z</b>
+      <img class="mark" src="logo.png" alt="Zerdeli App" width="38" height="38">
       <span>Промокод кабинет<small>zerdeli app · промокодтар</small></span>
     </a>
     <div class="tools">
