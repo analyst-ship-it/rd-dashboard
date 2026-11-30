@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Промокод кабинет · Zerdeli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#2B1468; --bg2:#1B0B4A; --glass:rgba(30,14,78,.62); --line:rgba(255,255,255,.12);
+  --text:#fff; --muted:#C9BEF2; --yellow:#FFD34D; --green:#2FD47A; --pink:#E879F9; --blue:#7DD3FC;
+  --red:#FCA5A5;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:Nunito,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:radial-gradient(1200px 700px at 15% -10%,#3b1d8c 0%,transparent 60%),
+             linear-gradient(160deg,var(--bg1),var(--bg2) 70%,#120737);
+  background-attachment:fixed;
+  color:var(--text); min-height:100vh; font-weight:600;
+}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+
+/* ---------- header ---------- */
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand b{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:var(--yellow);color:#2B1468;font-size:20px;font-weight:800
+}
+.brand span{font-weight:800;font-size:17px;letter-spacing:.2px}
+.brand small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{
+  appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);
+  font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;cursor:pointer;
+  transition:transform .15s,background .15s,border-color .15s
+}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.main{background:var(--yellow);color:#2B1468;border-color:transparent}
+.btn.main:hover{background:#ffdd71}
+.btn.small{padding:6px 13px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.stamp{font-size:12.5px;color:var(--muted);font-weight:600}
+.who{display:flex;align-items:center;gap:9px;font-size:13.5px}
+.role{
+  font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;background:rgba(125,211,252,.16);color:var(--blue)
+}
+.role.admin{background:rgba(255,211,77,.18);color:var(--yellow)}
+
+/* ---------- kpi ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.kpi{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 18px 16px;backdrop-filter:blur(8px)
+}
+.kpi .lbl{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.kpi .val{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12.5px;color:var(--muted);margin-top:6px}
+.kpi.yellow .val{color:var(--yellow)}
+.kpi.green .val{color:var(--green)}
+
+/* ---------- panels ---------- */
+.panel{
+  background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);
+  backdrop-filter:blur(8px);margin-bottom:20px;overflow:hidden
+}
+.panel > h2{
+  margin:0;padding:16px 18px;font-size:15px;font-weight:800;letter-spacing:.3px;
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.panel > h2 .hint{font-weight:600;font-size:12.5px;color:var(--muted)}
+.pad{padding:18px}
+
+/* fields */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.field input,.field select{
+  width:100%;font:inherit;font-weight:700;color:var(--text);
+  background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px
+}
+.field input:focus,.field select:focus{outline:2px solid var(--yellow);outline-offset:1px;border-color:transparent}
+.field select option{background:#24105c}
+.note{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.55}
+
+/* ---------- table ---------- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
+th{
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);
+  font-weight:800;background:rgba(0,0,0,.18);position:sticky;top:0
+}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:rgba(255,255,255,.055)}
+tbody tr.row.open{background:rgba(255,211,77,.09)}
+.acc{font-weight:800}
+.code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:700;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);padding:3px 9px;border-radius:8px
+}
+.pct{font-weight:800;color:var(--yellow);font-variant-numeric:tabular-nums}
+.money{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.tier{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;display:inline-block}
+.tier.t1{background:rgba(125,211,252,.16);color:var(--blue)}
+.tier.t2{background:rgba(232,121,249,.16);color:var(--pink)}
+.tier.t3{background:rgba(47,212,122,.16);color:var(--green)}
+.off{opacity:.45}
+.bar{height:5px;border-radius:999px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden;min-width:110px}
+.bar i{display:block;height:100%;background:var(--yellow);border-radius:999px}
+.togo{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:5px}
+.chev{color:var(--muted);font-size:12px}
+
+/* статус точкой И словом — не одним цветом */
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.dot.on{background:var(--green)} .dot.offd{background:rgba(255,255,255,.3)}
+
+/* drill-down */
+tr.leads > td{padding:0;border-bottom:1px solid rgba(255,255,255,.07)}
+.leadbox{padding:6px 14px 16px;background:rgba(0,0,0,.2)}
+.leadbox table{font-size:13.5px}
+.leadbox th{background:transparent;position:static}
+.leadbox td,.leadbox th{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
+.empty{color:var(--muted);font-size:13.5px;padding:12px 10px}
+
+/* states */
+.state{padding:44px 18px;text-align:center;color:var(--muted);font-size:14.5px;line-height:1.6}
+.state b{display:block;color:var(--text);font-size:16px;margin-bottom:8px}
+.spin{
+  width:26px;height:26px;margin:0 auto 14px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.15);border-top-color:var(--yellow);animation:sp .8s linear infinite
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{
+  margin:0 0 20px;padding:13px 16px;border-radius:14px;font-size:13.5px;line-height:1.55;
+  background:rgba(255,211,77,.12);border:1px solid rgba(255,211,77,.35);color:#ffeaa8
+}
+.banner.bad{background:rgba(252,165,165,.12);border-color:rgba(252,165,165,.4);color:#ffd4d4}
+.banner.good{background:rgba(47,212,122,.12);border-color:rgba(47,212,122,.4);color:#bbf7d0}
+.banner code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.7}
+
+/* ---------- вход ---------- */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.card{
+  width:100%;max-width:380px;background:var(--glass);border:1px solid var(--line);
+  border-radius:var(--radius);backdrop-filter:blur(8px);padding:26px 24px 24px
+}
+.card h1{margin:0 0 6px;font-size:21px;font-weight:800}
+.card p.sub{margin:0 0 20px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.card .field{margin-bottom:14px}
+.card .btn{width:100%;margin-top:6px}
+.err{
+  margin:0 0 14px;padding:11px 13px;border-radius:12px;font-size:13px;line-height:1.5;
+  background:rgba(252,165,165,.14);border:1px solid rgba(252,165,165,.4);color:#ffd4d4
+}
+.gate .brand{justify-content:center;margin-bottom:22px}
+
+@media(max-width:620px){
+  .wrap{padding:20px 12px 60px}
+  .kpi .val{font-size:25px}
+  th,td{padding:11px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ вход -->
+<div class="gate" id="gate" hidden>
+  <div>
+    <a class="brand" href="/"><b>Z</b><span>Промокод кабинет<small>zerdeli app</small></span></a>
+    <form class="card" id="loginForm">
+      <h1>Кіру</h1>
+      <p class="sub">Логин мен парольді әкімші береді.</p>
+      <div class="err" id="loginErr" hidden></div>
+      <div class="field">
+        <label for="login">Логин</label>
+        <input id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn main" type="submit" id="loginBtn">Кіру</button>
+    </form>
+  </div>
+</div>
+
+<!-- =================================================== пароль ауыстыру -->
+<div class="gate" id="pwdGate" hidden>
+  <div>
+    <a class="brand" href="/"><b>Z</b><span>Парольді ауыстыру<small>zerdeli app</small></span></a>
+    <form class="card" id="pwdForm">
+      <h1>Жаңа пароль</h1>
+      <p class="sub" id="pwdSub">Уақытша парольді өзіңіздікіне ауыстырыңыз.</p>
+      <div class="err" id="pwdErr" hidden></div>
+      <div class="field">
+        <label for="oldPassword">Қазіргі пароль</label>
+        <input id="oldPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="newPassword">Жаңа пароль (кемінде 8 таңба)</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="newPassword2">Қайталаңыз</label>
+        <input id="newPassword2" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <button class="btn main" type="submit" id="pwdBtn">Сақтау</button>
+      <button class="btn" type="button" id="pwdCancel" style="margin-top:10px">Бас тарту</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ кабинет -->
+<div class="wrap" id="app" hidden>
+
+  <header class="top">
+    <a class="brand" href="/">
+      <b>Z</b>
+      <span>Промокод кабинет<small>zerdeli app · промокодтар</small></span>
+    </a>
+    <div class="tools">
+      <span class="who" id="who"></span>
+      <span class="stamp" id="stamp"></span>
+      <button class="btn small" id="toPwd">Пароль</button>
+      <button class="btn small" id="logout">Шығу</button>
+      <button class="btn main" id="reload">Жаңарту</button>
+    </div>
+  </header>
+
+  <div id="banner"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <!-- ------------------------------------------------ әкімші: аккаунттар -->
+  <section class="panel" id="adminPanel" hidden>
+    <h2>Аккаунттар <span class="hint">промокодты осы жерде байлайсыз</span></h2>
+    <div class="pad">
+      <form class="fields" id="newAccForm">
+        <div class="field">
+          <label for="naLogin">Логин</label>
+          <input id="naLogin" placeholder="ainur" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="naName">Аты-жөні</label>
+          <input id="naName" placeholder="Айнұр Серік">
+        </div>
+        <div class="field">
+          <label for="naCode">Промокод</label>
+          <input id="naCode" placeholder="AINUR" autocapitalize="characters" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="naPhone">Телефон</label>
+          <input id="naPhone" placeholder="+7 777 000 00 00" inputmode="tel">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <button class="btn main" type="submit" id="naBtn" style="width:100%">Аккаунт қосу</button>
+        </div>
+      </form>
+      <p class="note" id="accNote">
+        Жаңа аккаунтқа уақытша пароль беріледі — ол бір рет көрсетіледі,
+        амбассадор кіргеннен кейін өзі ауыстырады.
+      </p>
+    </div>
+    <div class="scroll" id="accBox"></div>
+  </section>
+
+  <!-- ------------------------------------------------ баптаулар (әкімші) -->
+  <section class="panel" id="settingsPanel" hidden>
+    <h2>Баптаулар <span class="hint">браузерде сақталады</span></h2>
+    <div class="pad">
+      <div class="fields">
+        <div class="field">
+          <label for="price">Бір сатылым құны, ₸</label>
+          <input id="price" type="number" min="0" step="1000" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="t1max">1-деңгей шегі (дейін)</label>
+          <input id="t1max" type="number" min="1" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="t2max">2-деңгей шегі (дейін)</label>
+          <input id="t2max" type="number" min="1" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="p1">1-деңгей, %</label>
+          <input id="p1" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="p2">2-деңгей, %</label>
+          <input id="p2" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="p3">3-деңгей, %</label>
+          <input id="p3" type="number" min="0" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <p class="note" id="tiersNote"></p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------ сатылымдар -->
+  <section class="panel">
+    <h2 id="salesTitle">Сатылымдар</h2>
+    <div class="scroll" id="tableBox">
+      <div class="state"><div class="spin"></div>Деректер жүктелуде…</div>
+    </div>
+  </section>
+
+  <section class="panel" id="unknownPanel" hidden>
+    <h2>Тізімде жоқ промокодтар <span class="hint">аккаунтқа байлау керек</span></h2>
+    <div class="scroll" id="unknownBox"></div>
+  </section>
+
+  <footer>
+    Деректер көзі — Google Таблица («Аккаунттар» беті + заявкалар).<br>
+    Сілтеме үлгісі: <code id="linkSample"></code>
+  </footer>
+</div>
+
+<script>
+/* ===== БАПТАУЛАР ===== */
+// Apps Script Web app URL (index.html-дегі SHEET_URL-мен бірдей)
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwi8QnKsV01DwfIXlqcxj0Odet-9Gpt8HIaSMV1Rp20lxp-PR43bmWti8aKAgglaVe6/exec";
+// Лендинг басқа доменде тұр, сондықтан мекенжайы тікелей жазылған.
+const LANDING = "https://zerdeli-challenge-kz.vercel.app/";
+/* ===================== */
+
+/* Сыйақы деңгейлері: 1–45 → 10%, 46–66 → 12%, 67+ → 15%. */
+const DEFAULTS = { price: 0, t1max: 45, t2max: 66, p1: 10, p2: 12, p3: 15 };
+const STORE_KEY = 'zerdeli_promo_dash_v1';
+const TOKEN_KEY = 'zerdeli_promo_token';
+
+const $ = s => document.querySelector(s);
+const FIELDS = ['price', 't1max', 't2max', 'p1', 'p2', 'p3'];
+
+let settings = loadSettings();
+let token = loadToken();
+let session = null;      // {role, login, name, code}
+let data = null;
+let accounts = [];
+let openCode = null;
+
+function loadSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return Object.assign({}, DEFAULTS, raw);
+  } catch (_) { return Object.assign({}, DEFAULTS) }
+}
+function saveSettings() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(settings)) } catch (_) {}
+}
+function loadToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || '' } catch (_) { return '' }
+}
+function saveToken(t) {
+  token = t || '';
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) } catch (_) {}
+}
+
+const nf = new Intl.NumberFormat('ru-RU');   // бос орынмен бөледі: 270 000
+const num = n => nf.format(Math.round(n || 0));
+
+/* ---------- Apps Script ---------- */
+/* Content-Type: text/plain — preflight сұранысын болдырмау үшін:
+   Apps Script OPTIONS-ты өңдемейді. Пароль URL-ге түспейді, тек денеде. */
+async function api(action, payload) {
+  const body = Object.assign({ action }, payload || {});
+  if (token && !body.token) body.token = token;
+
+  let res;
+  try {
+    res = await fetch(SHEET_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+  } catch (_) {
+    throw new ApiError('NETWORK', 'Байланыс жоқ. Интернетті тексеріңіз.');
+  }
+  if (!res.ok) throw new ApiError('HTTP', 'Сервер жауап бермеді (' + res.status + ').');
+
+  let json;
+  try { json = await res.json() } catch (_) {
+    throw new ApiError('BAD_JSON', 'Сервер түсініксіз жауап қайтарды. Apps Script деплойын тексеріңіз.');
+  }
+  if (!json.ok) throw new ApiError(json.error || 'ERROR', json.message || json.error || 'Қате.');
+  return json;
+}
+
+class ApiError extends Error {
+  constructor(code, message) { super(message); this.code = code }
+}
+
+/* Старая версия Apps Script на любой POST без action писала строку в заявки,
+   а про action ничего не знала — попытка входа оставляла бы мусорную заявку.
+   Поэтому сначала спрашиваем GET ?action=stats: старая версия отдаёт данные,
+   новая — отказ AUTH. Пароль уходит только после этой проверки. */
+let backendChecked = false;
+
+const OLD_BACKEND_MSG =
+  'Apps Script әлі жаңартылмаған: кіру жүйесі онда жоқ. ' +
+  'apps-script/Code.gs → Deploy → Manage deployments → Edit → Deploy.';
+
+async function ensureBackend() {
+  if (backendChecked) return;
+
+  let text;
+  try {
+    const res = await fetch(SHEET_URL + '?action=stats&t=' + Date.now(), { cache: 'no-store' });
+    text = await res.text();
+  } catch (_) {
+    // Не достучались вовсе — пароль не отправляем, иначе он уйдёт вслепую.
+    throw new ApiError('NETWORK', 'Байланыс жоқ. Интернетті тексеріңіз.');
+  }
+
+  // Годным считаем только явный отказ новой версии. Старая отвечает либо
+  // текстом «ok», либо JSON-ом с данными — и то и другое значит «не обновлено».
+  let json = null;
+  try { json = JSON.parse(text) } catch (_) {}
+  if (!json || json.ok !== false) throw new ApiError('OLD_BACKEND', OLD_BACKEND_MSG);
+
+  backendChecked = true;
+}
+
+/* ---------- экрандар ---------- */
+function show(which) {
+  $('#gate').hidden = which !== 'login';
+  $('#pwdGate').hidden = which !== 'password';
+  $('#app').hidden = which !== 'app';
+}
+
+function signOut(message) {
+  saveToken('');
+  session = null; data = null; accounts = [];
+  show('login');
+  setErr('#loginErr', message || '');
+}
+
+function setErr(sel, msg) {
+  const el = $(sel);
+  el.textContent = msg || '';
+  el.hidden = !msg;
+}
+
+/* ---------- вход ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  setErr('#loginErr', '');
+  const btn = $('#loginBtn');
+  btn.disabled = true; btn.textContent = 'Тексерілуде…';
+  try {
+    await ensureBackend();
+    const r = await api('login', { login: $('#login').value, password: $('#password').value });
+    saveToken(r.token);
+    session = { role: r.role, login: r.login, name: r.name, code: r.code };
+    $('#password').value = '';
+    if (r.mustChangePassword) {
+      $('#pwdSub').textContent = 'Уақытша парольді өзіңіздікіне ауыстырыңыз.';
+      $('#pwdCancel').hidden = true;
+      show('password');
+    } else {
+      await enter();
+    }
+  } catch (err) {
+    setErr('#loginErr', err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Кіру';
+  }
+});
+
+/* ---------- смена пароля ---------- */
+$('#toPwd').addEventListener('click', () => {
+  setErr('#pwdErr', '');
+  $('#pwdSub').textContent = 'Жаңа пароль кемінде 8 таңба болсын.';
+  $('#pwdCancel').hidden = false;
+  ['oldPassword', 'newPassword', 'newPassword2'].forEach(id => { $('#' + id).value = '' });
+  show('password');
+});
+$('#pwdCancel').addEventListener('click', () => show('app'));
+
+$('#pwdForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  setErr('#pwdErr', '');
+  if ($('#newPassword').value !== $('#newPassword2').value) {
+    return setErr('#pwdErr', 'Парольдер сәйкес келмейді.');
+  }
+  const btn = $('#pwdBtn');
+  btn.disabled = true; btn.textContent = 'Сақталуда…';
+  try {
+    const r = await api('changePassword', {
+      oldPassword: $('#oldPassword').value,
+      newPassword: $('#newPassword').value
+    });
+    if (r.token) saveToken(r.token);
+    ['oldPassword', 'newPassword', 'newPassword2'].forEach(id => { $('#' + id).value = '' });
+    await enter('Пароль ауыстырылды.');
+  } catch (err) {
+    if (err.code === 'AUTH') return signOut(err.message);
+    setErr('#pwdErr', err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Сақтау';
+  }
+});
+
+$('#logout').addEventListener('click', async () => {
+  try { await api('logout') } catch (_) {}
+  signOut();
+});
+$('#reload').addEventListener('click', () => load());
+
+/* ---------- вход выполнен ---------- */
+async function enter(message) {
+  show('app');
+  $('#who').innerHTML = '<span class="role' + (session.role === 'admin' ? ' admin' : '') + '">' +
+    (session.role === 'admin' ? 'Әкімші' : 'Амбассадор') + '</span>' +
+    '<span>' + esc(session.name || session.login) + '</span>';
+
+  const isAdmin = session.role === 'admin';
+  $('#adminPanel').hidden = !isAdmin;
+  $('#settingsPanel').hidden = !isAdmin;
+  $('#salesTitle').innerHTML = isAdmin
+    ? 'Аккаунттар бойынша сатылым <span class="hint">жолды басыңыз — заявкалар ашылады</span>'
+    : 'Менің сатылымдарым';
+
+  banner(message ? { kind: 'good', text: message } : null);
+  await load();
+}
+
+function banner(b) {
+  $('#banner').innerHTML = b
+    ? '<div class="banner ' + (b.kind || '') + '">' + b.text + '</div>'
+    : '';
+}
+
+/* ---------- деңгей ---------- */
+function tierOf(sales) {
+  const { t1max, t2max, p1, p2, p3 } = settings;
+  if (sales <= t1max) return { n: 1, pct: p1, upTo: t1max };
+  if (sales <= t2max) return { n: 2, pct: p2, upTo: t2max };
+  return { n: 3, pct: p3, upTo: Infinity };
+}
+
+/* ---------- деректер ---------- */
+async function load() {
+  $('#tableBox').innerHTML = '<div class="state"><div class="spin"></div>Деректер жүктелуде…</div>';
+  try {
+    data = await api('stats');
+    if (session.role === 'admin') {
+      accounts = (await api('accounts')).accounts;
+    }
+    render();
+  } catch (err) {
+    if (err.code === 'AUTH') return signOut(err.message);
+    data = null;
+    renderError(err);
+  }
+}
+
+function renderError(err) {
+  $('#kpis').innerHTML = '';
+  $('#unknownPanel').hidden = true;
+  $('#stamp').textContent = '';
+  $('#tableBox').innerHTML =
+    '<div class="state"><b>Деректер алынбады</b>' + esc(err.message) + '</div>';
+}
+
+/* ---------- жинақтау ---------- */
+function aggregate() {
+  const byCode = new Map();
+  for (const lead of data.leads) {
+    const code = lead.ref || 'LANDING';
+    if (!byCode.has(code)) byCode.set(code, []);
+    byCode.get(code).push(lead);
+  }
+
+  const rows = data.promos.map(p => {
+    const leads = byCode.get(p.code) || [];
+    const tier = tierOf(leads.length);
+    byCode.delete(p.code);
+    return {
+      account: p.account || '—',
+      login: p.login,
+      code: p.code,
+      phone: p.phone,
+      active: p.active,
+      sales: leads.length,
+      leads: leads,
+      tier: tier,
+      payout: leads.length * settings.price * tier.pct / 100
+    };
+  });
+  rows.sort((a, b) => b.sales - a.sales || a.account.localeCompare(b.account, 'kk'));
+
+  const unknown = [...byCode.entries()]
+    .filter(([code]) => code && code !== 'LANDING')
+    .map(([code, leads]) => ({ code, sales: leads.length }))
+    .sort((a, b) => b.sales - a.sales);
+
+  return { rows, unknown, direct: (byCode.get('LANDING') || []).length };
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!data) return;
+  const { rows, unknown, direct } = aggregate();
+
+  $('#stamp').textContent = 'Жаңартылды: ' +
+    new Date(data.updatedAt).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' });
+
+  session.role === 'admin' ? renderAdmin(rows, unknown, direct) : renderMine(rows[0]);
+
+  $('#tiersNote').innerHTML =
+    'Деңгейлер: <b>1–' + num(settings.t1max) + '</b> сатылым → <b>' + settings.p1 + '%</b> · ' +
+    '<b>' + num(settings.t1max + 1) + '–' + num(settings.t2max) + '</b> → <b>' + settings.p2 + '%</b> · ' +
+    '<b>' + num(settings.t2max + 1) + '+</b> → <b>' + settings.p3 + '%</b>. ' +
+    'Сыйақы = сатылым саны × бір сатылым құны × пайыз.';
+}
+
+/* ---------- әкімші ---------- */
+function renderAdmin(rows, unknown, direct) {
+  const totalSales = rows.reduce((s, r) => s + r.sales, 0);
+  const totalPayout = rows.reduce((s, r) => s + r.payout, 0);
+  const activeAcc = rows.filter(r => r.active).length;
+  const working = rows.filter(r => r.sales > 0).length;
+
+  $('#kpis').innerHTML = [
+    kpi('Промокод арқылы', num(totalSales), 'барлығы ' + num(data.totals.leads) + ' заявка', 'yellow'),
+    kpi('Жұмыс істеген аккаунт', num(working) + ' / ' + num(activeAcc), 'белсенді промокодтар'),
+    kpi('Жалпы сыйақы', settings.price > 0 ? num(totalPayout) + ' ₸' : '—',
+        settings.price > 0 ? 'деңгейлер бойынша' : 'сатылым құнын енгізіңіз', 'green'),
+    kpi('Промокодсыз', num(direct), 'тікелей лендингтен')
+  ].join('');
+
+  $('#tableBox').innerHTML = rows.length
+    ? table(rows)
+    : '<div class="state"><b>Аккаунт жоқ</b>Жоғарыдағы формадан алғашқы аккаунтты қосыңыз.</div>';
+  if (rows.length) bindRows(rows);
+
+  if (unknown.length) {
+    $('#unknownPanel').hidden = false;
+    $('#unknownBox').innerHTML =
+      '<table><thead><tr><th>Промокод</th><th class="num">Заявка</th></tr></thead><tbody>' +
+      unknown.map(u => '<tr><td><span class="code">' + esc(u.code) + '</span></td><td class="num">' +
+        num(u.sales) + '</td></tr>').join('') +
+      '</tbody></table>';
+  } else {
+    $('#unknownPanel').hidden = true;
+  }
+
+  renderAccounts();
+}
+
+function renderAccounts() {
+  if (!accounts.length) {
+    $('#accBox').innerHTML = '<div class="empty" style="padding:18px">Аккаунттар әзірге жоқ.</div>';
+    return;
+  }
+  const sorted = accounts.slice().sort((a, b) =>
+    (a.role === b.role ? 0 : a.role === 'admin' ? -1 : 1) ||
+    String(a.account).localeCompare(String(b.account), 'kk'));
+
+  $('#accBox').innerHTML =
+    '<table><thead><tr><th>Аккаунт</th><th>Логин</th><th>Промокод</th>' +
+    '<th>Күйі</th><th>Пароль</th><th></th></tr></thead><tbody>' +
+    sorted.map(a =>
+      '<tr data-login="' + esc(a.login) + '">' +
+        '<td class="acc">' + esc(a.account) +
+          (a.role === 'admin' ? ' <span class="role admin">Әкімші</span>' : '') + '</td>' +
+        '<td><span class="code">' + esc(a.login) + '</span></td>' +
+        '<td>' + (a.code
+            ? '<span class="code">' + esc(a.code) + '</span>'
+            : '<span class="hint" style="color:var(--muted)">жоқ</span>') + '</td>' +
+        '<td><span class="dot ' + (a.active ? 'on' : 'offd') + '"></span>' +
+            (a.active ? 'белсенді' : 'өшірілген') + '</td>' +
+        '<td>' + (a.hasPassword ? 'бар' : '<span style="color:var(--red)">жоқ</span>') + '</td>' +
+        '<td class="num" style="white-space:nowrap">' +
+          '<button class="btn small" data-act="code">Промокод</button> ' +
+          '<button class="btn small" data-act="toggle">' + (a.active ? 'Өшіру' : 'Қосу') + '</button> ' +
+          '<button class="btn small" data-act="reset">Пароль</button>' +
+        '</td>' +
+      '</tr>').join('') +
+    '</tbody></table>';
+
+  $('#accBox').querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const login = btn.closest('tr').dataset.login;
+      const acc = accounts.find(a => a.login === login);
+      if (!acc) return;
+      if (btn.dataset.act === 'code') editCode(acc);
+      if (btn.dataset.act === 'toggle') toggleAcc(acc);
+      if (btn.dataset.act === 'reset') resetPass(acc);
+    });
+  });
+}
+
+async function editCode(acc) {
+  const code = prompt('«' + acc.account + '» үшін промокод:', acc.code || '');
+  if (code === null) return;
+  await adminDo({ action: 'updateAccount', login: acc.login, code: code },
+                'Промокод жаңартылды.');
+}
+
+async function toggleAcc(acc) {
+  if (acc.active && !confirm('«' + acc.account + '» аккаунтын өшіру керек пе? ' +
+      'Ол кабинетке кіре алмайды, бірақ деректері сақталады.')) return;
+  await adminDo({ action: 'updateAccount', login: acc.login, active: !acc.active },
+                acc.active ? 'Аккаунт өшірілді.' : 'Аккаунт қосылды.');
+}
+
+async function resetPass(acc) {
+  if (!confirm('«' + acc.account + '» үшін жаңа уақытша пароль берілсін бе? ' +
+      'Ескі пароль істен шығады.')) return;
+  try {
+    const r = await api('resetPassword', { login: acc.login });
+    banner({ kind: 'good', text: 'Жаңа уақытша пароль: <code>' + esc(r.tempPassword) +
+      '</code> — амбассадорға беріңіз. Ол кіргенде ауыстырады. Бұл пароль енді көрсетілмейді.' });
+    await load();
+  } catch (err) {
+    if (err.code === 'AUTH') return signOut(err.message);
+    banner({ kind: 'bad', text: esc(err.message) });
+  }
+}
+
+async function adminDo(payload, okText) {
+  try {
+    await api(payload.action, payload);
+    banner({ kind: 'good', text: okText });
+    await load();
+  } catch (err) {
+    if (err.code === 'AUTH') return signOut(err.message);
+    banner({ kind: 'bad', text: esc(err.message) });
+  }
+}
+
+$('#newAccForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#naBtn');
+  btn.disabled = true; btn.textContent = 'Қосылуда…';
+  try {
+    const r = await api('createAccount', {
+      login: $('#naLogin').value,
+      name: $('#naName').value,
+      code: $('#naCode').value,
+      phone: $('#naPhone').value
+    });
+    banner({ kind: 'good', text: 'Аккаунт қосылды. Логин: <code>' + esc(r.login) +
+      '</code>, уақытша пароль: <code>' + esc(r.tempPassword) + '</code>. ' +
+      'Амбассадорға беріңіз — ол кіргенде ауыстырады. Бұл пароль енді көрсетілмейді.' });
+    ['naLogin', 'naName', 'naCode', 'naPhone'].forEach(id => { $('#' + id).value = '' });
+    await load();
+  } catch (err) {
+    if (err.code === 'AUTH') return signOut(err.message);
+    banner({ kind: 'bad', text: esc(err.message) });
+  } finally {
+    btn.disabled = false; btn.textContent = 'Аккаунт қосу';
+  }
+});
+
+/* ---------- амбассадор ---------- */
+function renderMine(row) {
+  if (!row) {
+    $('#kpis').innerHTML = '';
+    $('#tableBox').innerHTML =
+      '<div class="state"><b>Промокод байланбаған</b>' +
+      'Әкімшіге хабарласыңыз — ол аккаунтыңызға промокод байлайды.</div>';
+    return;
+  }
+
+  const t = row.tier;
+  const togo = t.upTo === Infinity ? null : (t.upTo + 1 - row.sales);
+  const link = LANDING + '?ref=' + encodeURIComponent(row.code);
+
+  $('#kpis').innerHTML = [
+    kpi('Сатылым', num(row.sales), row.sales === 0 ? 'әзірге бос' : 'промокод арқылы', 'yellow'),
+    kpi('Деңгей', t.n + '-деңгей', t.pct + '% сыйақы'),
+    kpi('Сыйақы', settings.price > 0 ? num(row.payout) + ' ₸' : '—',
+        settings.price > 0 ? 'ағымдағы деңгей бойынша' : 'соманы әкімші есептейді', 'green'),
+    kpi('Келесі деңгейге', togo === null ? 'ең жоғары' : num(Math.max(0, togo)),
+        togo === null ? 'жоғарырақ деңгей жоқ' : 'сатылым қалды')
+  ].join('');
+
+  const leads = row.leads.slice().reverse();
+  $('#tableBox').innerHTML =
+    '<div class="pad" style="padding-bottom:0">' +
+      '<p class="note" style="margin:0 0 14px">Сіздің промокод: <span class="code">' + esc(row.code) + '</span>' +
+      (row.active ? '' : ' <b style="color:var(--red)">(өшірілген)</b>') + '<br>' +
+      'Сілтеме: <code>' + esc(link) + '</code> ' +
+      '<button class="btn small" type="button" id="copyLink">Көшіру</button></p>' +
+    '</div>' +
+    (leads.length
+      ? '<table><thead><tr><th>Күні</th><th>Аты-жөні</th><th>Телефон</th><th>Сынып</th></tr></thead><tbody>' +
+        leads.map(l => '<tr><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.name) +
+          '</td><td>' + esc(l.phone) + '</td><td>' + esc(l.grade) + '</td></tr>').join('') +
+        '</tbody></table>'
+      : '<div class="state"><b>Әзірге 0 сатылым</b>' +
+        'Сілтемеңізді таратыңыз — біреу сол сілтемемен тіркелсе, осы жерде шығады.</div>');
+
+  const btn = $('#copyLink');
+  if (btn) btn.addEventListener('click', () => copy(btn, link));
+}
+
+async function copy(btn, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent;
+    btn.textContent = 'Көшірілді ✓';
+    setTimeout(() => { btn.textContent = old }, 1600);
+  } catch (_) {}
+}
+
+/* ---------- ортақ ---------- */
+function kpi(lbl, val, sub, cls) {
+  return '<div class="kpi ' + (cls || '') + '"><div class="lbl">' + lbl + '</div>' +
+         '<div class="val">' + val + '</div><div class="sub">' + sub + '</div></div>';
+}
+
+function table(rows) {
+  let html = '<table><thead><tr>' +
+    '<th>Аккаунт</th><th>Промокод</th><th class="num">Сатылым</th>' +
+    '<th>Деңгей</th><th class="num">%</th><th class="num">Сыйақы</th><th></th>' +
+    '</tr></thead><tbody>';
+
+  for (const r of rows) {
+    const t = r.tier;
+    const togo = t.upTo === Infinity ? null : (t.upTo + 1 - r.sales);
+    const prevMax = t.n === 1 ? 0 : (t.n === 2 ? settings.t1max : settings.t2max);
+    const span = t.upTo === Infinity ? 1 : (t.upTo - prevMax);
+    const done = t.upTo === Infinity ? 1 : Math.min(1, (r.sales - prevMax) / Math.max(1, span));
+
+    html += '<tr class="row' + (r.active ? '' : ' off') + '" data-code="' + esc(r.code) + '">' +
+      '<td class="acc">' + esc(r.account) + (r.active ? '' : ' <span class="hint">(өшірілген)</span>') + '</td>' +
+      '<td><span class="code">' + esc(r.code) + '</span></td>' +
+      '<td class="num">' + num(r.sales) +
+        '<div class="bar"><i style="width:' + (done * 100).toFixed(0) + '%"></i></div>' +
+        (togo !== null && r.sales > 0 ? '<div class="togo">келесі деңгейге ' + num(togo) + '</div>' : '') +
+      '</td>' +
+      '<td><span class="tier t' + t.n + '">' + t.n + '-деңгей</span></td>' +
+      '<td class="num pct">' + t.pct + '%</td>' +
+      '<td class="num money">' + (settings.price > 0 ? num(r.payout) + ' ₸' : '—') + '</td>' +
+      '<td class="chev">▾</td>' +
+      '</tr>';
+  }
+  return html + '</tbody></table>';
+}
+
+function bindRows(rows) {
+  const map = new Map(rows.map(r => [r.code, r]));
+  $('#tableBox').querySelectorAll('tr.row').forEach(tr => {
+    tr.addEventListener('click', () => toggle(tr, map.get(tr.dataset.code)));
+  });
+  if (openCode && map.has(openCode)) {
+    const tr = $('#tableBox').querySelector('tr.row[data-code="' + CSS.escape(openCode) + '"]');
+    if (tr) toggle(tr, map.get(openCode), true);
+  }
+}
+
+function toggle(tr, row, force) {
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains('leads') && !force) {
+    next.remove(); tr.classList.remove('open'); openCode = null; return;
+  }
+  $('#tableBox').querySelectorAll('tr.leads').forEach(e => e.remove());
+  $('#tableBox').querySelectorAll('tr.row.open').forEach(e => e.classList.remove('open'));
+
+  tr.classList.add('open');
+  openCode = row.code;
+
+  const link = LANDING + '?ref=' + encodeURIComponent(row.code);
+  const leads = row.leads.slice().reverse();
+
+  const box = document.createElement('tr');
+  box.className = 'leads';
+  box.innerHTML = '<td colspan="7"><div class="leadbox">' +
+    '<p class="note" style="margin:10px 0 12px">Сілтеме: <code>' + esc(link) + '</code> ' +
+    '<button class="btn small" type="button" data-copy="1">Көшіру</button>' +
+    (row.phone ? ' · телефон: ' + esc(row.phone) : '') + '</p>' +
+    (leads.length
+      ? '<table><thead><tr><th>Күні</th><th>Аты-жөні</th><th>Телефон</th><th>Сынып</th></tr></thead><tbody>' +
+        leads.map(l => '<tr><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.name) +
+          '</td><td>' + esc(l.phone) + '</td><td>' + esc(l.grade) + '</td></tr>').join('') +
+        '</tbody></table>'
+      : '<div class="empty">Бұл промокод бойынша әзірге 0 сатылым.</div>') +
+    '</div></td>';
+  tr.after(box);
+
+  const btn = box.querySelector('[data-copy]');
+  if (btn) btn.addEventListener('click', e => { e.stopPropagation(); copy(btn, link) });
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s);
+  if (isNaN(d)) return s;                      // таблицада мәтін болса — сол қалпында
+  return d.toLocaleString('ru-RU', { timeZone: 'Asia/Almaty', dateStyle: 'short', timeStyle: 'short' });
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- баптаулар UI ---------- */
+FIELDS.forEach(k => {
+  const el = $('#' + k);
+  el.value = settings[k];
+  el.addEventListener('input', () => {
+    const v = Number(el.value);
+    settings[k] = isFinite(v) && v >= 0 ? v : DEFAULTS[k];
+    saveSettings();
+    render();
+  });
+});
+
+$('#linkSample').textContent = LANDING + '?ref=ПРОМОКОД';
+
+/* ---------- старт ---------- */
+(async function start() {
+  if (!token) return show('login');
+  show('app');
+  try {
+    await ensureBackend();         // с токеном от старой версии POST тоже опасен
+    const r = await api('me');
+    session = { role: r.role, login: r.login, name: r.name, code: r.code };
+    if (r.mustChangePassword) {
+      $('#pwdSub').textContent = 'Уақытша парольді өзіңіздікіне ауыстырыңыз.';
+      $('#pwdCancel').hidden = true;
+      return show('password');
+    }
+    await enter();
+  } catch (err) {
+    signOut(err.code === 'AUTH' ? '' : err.message);
+  }
+})();
+</script>
+</body>
+</html>
