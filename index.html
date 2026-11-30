@@ -319,13 +319,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
     </div>
   </section>
 
-  <section class="panel" id="unknownPanel" hidden>
-    <h2>Тізімде жоқ промокодтар <span class="hint">аккаунтқа байлау керек</span></h2>
-    <div class="scroll" id="unknownBox"></div>
-  </section>
-
   <footer>
-    Деректер көзі — Google Таблица («Аккаунттар» беті + заявкалар).<br>
+    Деректер көзі — Google Таблица: «РД» және «Аккаунттар» беттері.<br>
     Сілтеме үлгісі: <code id="linkSample"></code>
   </footer>
 </div>
@@ -371,7 +366,14 @@ function saveToken(t) {
 }
 
 const nf = new Intl.NumberFormat('ru-RU');   // бос орынмен бөледі: 270 000
-const num = n => nf.format(Math.round(n || 0));
+// Кестеден сандар пішімделген күйде келуі мүмкін: «1 234 567», «84,6 %».
+const toNum = v => {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const s = String(v == null ? '' : v).replace(/[\s\u00a0\u202f₸%]/g, '').replace(',', '.');
+  const n = Number(s);
+  return isFinite(n) ? n : 0;
+};
+const num = n => nf.format(Math.round(toNum(n)));
 
 /* ---------- Apps Script ---------- */
 /* Content-Type: text/plain — preflight сұранысын болдырмау үшін:
@@ -571,94 +573,70 @@ async function load() {
 
 function renderError(err) {
   $('#kpis').innerHTML = '';
-  $('#unknownPanel').hidden = true;
   $('#stamp').textContent = '';
   $('#tableBox').innerHTML =
     '<div class="state"><b>Деректер алынбады</b>' + esc(err.message) + '</div>';
 }
 
 /* ---------- жинақтау ---------- */
-function aggregate() {
-  const byCode = new Map();
-  for (const lead of data.leads) {
-    const code = lead.ref || 'LANDING';
-    if (!byCode.has(code)) byCode.set(code, []);
-    byCode.get(code).push(lead);
-  }
-
-  const rows = data.promos.map(p => {
-    const leads = byCode.get(p.code) || [];
-    const tier = tierOf(leads.length);
-    byCode.delete(p.code);
+/* Бір жол — бір РД. Сатылым «РД» бетінен келеді, заявкалардан емес. */
+function buildRows() {
+  return (data.rows || []).map(r => {
+    const sales = toNum(r.sales);
+    const tier = tierOf(sales);
+    // Кестеде сома жазылса — соны аламыз, жоқ болса деңгей бойынша санаймыз.
+    const own = r.payout !== null && r.payout !== undefined && r.payout !== '';
     return {
-      account: p.account || '—',
-      login: p.login,
-      code: p.code,
-      phone: p.phone,
-      active: p.active,
-      sales: leads.length,
-      leads: leads,
+      rd: String(r.rd || '').trim() || '—',
+      region: String(r.region || '').trim(),
+      code: String(r.code || '').trim(),
+      sales: sales,
+      revenue: toNum(r.revenue),
       tier: tier,
-      payout: leads.length * settings.price * tier.pct / 100
+      payout: own ? toNum(r.payout) : sales * settings.price * tier.pct / 100,
+      ownPayout: own,
+      linked: !!r.linked
     };
-  });
-  rows.sort((a, b) => b.sales - a.sales || a.account.localeCompare(b.account, 'kk'));
-
-  const unknown = [...byCode.entries()]
-    .filter(([code]) => code && code !== 'LANDING')
-    .map(([code, leads]) => ({ code, sales: leads.length }))
-    .sort((a, b) => b.sales - a.sales);
-
-  return { rows, unknown, direct: (byCode.get('LANDING') || []).length };
+  }).sort((a, b) => b.sales - a.sales || a.rd.localeCompare(b.rd, 'kk'));
 }
 
 /* ---------- render ---------- */
 function render() {
   if (!data) return;
-  const { rows, unknown, direct } = aggregate();
+  const rows = buildRows();
 
   $('#stamp').textContent = 'Жаңартылды: ' +
     new Date(data.updatedAt).toLocaleString('ru-RU', { timeZone: 'Asia/Almaty' });
 
-  session.role === 'admin' ? renderAdmin(rows, unknown, direct) : renderMine(rows[0]);
+  session.role === 'admin' ? renderAdmin(rows) : renderMine(rows[0]);
 
   $('#tiersNote').innerHTML =
     'Деңгейлер: <b>1–' + num(settings.t1max) + '</b> сатылым → <b>' + settings.p1 + '%</b> · ' +
     '<b>' + num(settings.t1max + 1) + '–' + num(settings.t2max) + '</b> → <b>' + settings.p2 + '%</b> · ' +
     '<b>' + num(settings.t2max + 1) + '+</b> → <b>' + settings.p3 + '%</b>. ' +
-    'Сыйақы = сатылым саны × бір сатылым құны × пайыз.';
+    'Сыйақы = сатылым саны × бір сатылым құны × пайыз. ' +
+    'Кестеде <code>payout_kzt</code> толтырылса — сол сома алынады.';
 }
 
 /* ---------- әкімші ---------- */
-function renderAdmin(rows, unknown, direct) {
+function renderAdmin(rows) {
   const totalSales = rows.reduce((s, r) => s + r.sales, 0);
   const totalPayout = rows.reduce((s, r) => s + r.payout, 0);
-  const activeAcc = rows.filter(r => r.active).length;
   const working = rows.filter(r => r.sales > 0).length;
+  const anyPayout = rows.some(r => r.payout > 0);
 
   $('#kpis').innerHTML = [
-    kpi('Промокод арқылы', num(totalSales), 'барлығы ' + num(data.totals.leads) + ' заявка', 'yellow'),
-    kpi('Жұмыс істеген аккаунт', num(working) + ' / ' + num(activeAcc), 'белсенді промокодтар'),
-    kpi('Жалпы сыйақы', settings.price > 0 ? num(totalPayout) + ' ₸' : '—',
-        settings.price > 0 ? 'деңгейлер бойынша' : 'сатылым құнын енгізіңіз', 'green'),
-    kpi('Промокодсыз', num(direct), 'тікелей лендингтен')
+    kpi('Барлық сатылым', num(totalSales), rows.length + ' жол', 'yellow'),
+    kpi('Жалпы сыйақы', anyPayout ? num(totalPayout) + ' ₸' : '—',
+        anyPayout ? 'деңгейлер бойынша' : 'сатылым құнын енгізіңіз', 'green'),
+    kpi('Аккаунт', num(data.totals.accounts || 0), 'барлығы'),
+    kpi('Сатылымы бар', num(working), 'аккаунт')
   ].join('');
 
   $('#tableBox').innerHTML = rows.length
     ? table(rows)
-    : '<div class="state"><b>Аккаунт жоқ</b>Жоғарыдағы формадан алғашқы аккаунтты қосыңыз.</div>';
-  if (rows.length) bindRows(rows);
-
-  if (unknown.length) {
-    $('#unknownPanel').hidden = false;
-    $('#unknownBox').innerHTML =
-      '<table><thead><tr><th>Промокод</th><th class="num">Заявка</th></tr></thead><tbody>' +
-      unknown.map(u => '<tr><td><span class="code">' + esc(u.code) + '</span></td><td class="num">' +
-        num(u.sales) + '</td></tr>').join('') +
-      '</tbody></table>';
-  } else {
-    $('#unknownPanel').hidden = true;
-  }
+    : '<div class="state"><b>Деректер жоқ</b>' +
+      '«РД» бетіне жол қосыңыз немесе жоғарыдан аккаунт қосыңыз.</div>';
 
   renderAccounts();
 }
@@ -769,7 +747,7 @@ $('#newAccForm').addEventListener('submit', async e => {
   }
 });
 
-/* ---------- амбассадор ---------- */
+/* ---------- РД / амбассадор ---------- */
 function renderMine(row) {
   if (!row) {
     $('#kpis').innerHTML = '';
@@ -781,32 +759,39 @@ function renderMine(row) {
 
   const t = row.tier;
   const togo = t.upTo === Infinity ? null : (t.upTo + 1 - row.sales);
-  const link = LANDING + '?ref=' + encodeURIComponent(row.code);
 
   $('#kpis').innerHTML = [
-    kpi('Сатылым', num(row.sales), row.sales === 0 ? 'әзірге бос' : 'промокод арқылы', 'yellow'),
+    kpi('Сатылым', num(row.sales), row.sales === 0 ? 'әзірге бос' : 'барлығы', 'yellow'),
     kpi('Деңгей', t.n + '-деңгей', t.pct + '% сыйақы'),
-    kpi('Сыйақы', settings.price > 0 ? num(row.payout) + ' ₸' : '—',
-        settings.price > 0 ? 'ағымдағы деңгей бойынша' : 'соманы әкімші есептейді', 'green'),
+    kpi('Сыйақы', row.payout > 0 ? num(row.payout) + ' ₸' : '—',
+        row.ownPayout ? 'кестедегі сома' : 'деңгей бойынша есептелді', 'green'),
     kpi('Келесі деңгейге', togo === null ? 'ең жоғары' : num(Math.max(0, togo)),
         togo === null ? 'жоғарырақ деңгей жоқ' : 'сатылым қалды')
   ].join('');
 
-  const leads = row.leads.slice().reverse();
+  const link = row.code ? LANDING + '?ref=' + encodeURIComponent(row.code) : '';
+
   $('#tableBox').innerHTML =
     '<div class="pad" style="padding-bottom:0">' +
-      '<p class="note" style="margin:0 0 14px">Сіздің промокод: <span class="code">' + esc(row.code) + '</span>' +
-      (row.active ? '' : ' <b style="color:var(--red)">(өшірілген)</b>') + '<br>' +
-      'Сілтеме: <code>' + esc(link) + '</code> ' +
-      '<button class="btn small" type="button" id="copyLink">Көшіру</button></p>' +
+      '<p class="note" style="margin:0 0 14px">' +
+      (row.code
+        ? 'Сіздің промокод: <span class="code">' + esc(row.code) + '</span><br>' +
+          'Сілтеме: <code>' + esc(link) + '</code> ' +
+          '<button class="btn small" type="button" id="copyLink">Көшіру</button>'
+        : 'Промокод әлі байланбаған.') +
+      (row.region ? '<br>Аймақ: ' + esc(row.region) : '') + '</p>' +
     '</div>' +
-    (leads.length
-      ? '<table><thead><tr><th>Күні</th><th>Аты-жөні</th><th>Телефон</th><th>Сынып</th></tr></thead><tbody>' +
-        leads.map(l => '<tr><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.name) +
-          '</td><td>' + esc(l.phone) + '</td><td>' + esc(l.grade) + '</td></tr>').join('') +
+    (row.sales > 0
+      ? '<table><thead><tr><th>Көрсеткіш</th><th class="num">Мән</th></tr></thead><tbody>' +
+        '<tr><td>Сатылым</td><td class="num">' + num(row.sales) + '</td></tr>' +
+        (row.revenue > 0
+          ? '<tr><td>Түсім</td><td class="num">' + num(row.revenue) + ' ₸</td></tr>' : '') +
+        '<tr><td>Деңгей</td><td class="num">' + t.n + '-деңгей, ' + t.pct + '%</td></tr>' +
+        '<tr><td>Сыйақы</td><td class="num money">' +
+          (row.payout > 0 ? num(row.payout) + ' ₸' : '—') + '</td></tr>' +
         '</tbody></table>'
       : '<div class="state"><b>Әзірге 0 сатылым</b>' +
-        'Сілтемеңізді таратыңыз — біреу сол сілтемемен тіркелсе, осы жерде шығады.</div>');
+        'Сатылым пайда болғанда осы жерде шығады.</div>');
 
   const btn = $('#copyLink');
   if (btn) btn.addEventListener('click', () => copy(btn, link));
@@ -829,8 +814,8 @@ function kpi(lbl, val, sub, cls) {
 
 function table(rows) {
   let html = '<table><thead><tr>' +
-    '<th>Аккаунт</th><th>Промокод</th><th class="num">Сатылым</th>' +
-    '<th>Деңгей</th><th class="num">%</th><th class="num">Сыйақы</th><th></th>' +
+    '<th>РД</th><th>Аймақ</th><th>Промокод</th><th class="num">Сатылым</th>' +
+    '<th>Деңгей</th><th class="num">%</th><th class="num">Сыйақы</th>' +
     '</tr></thead><tbody>';
 
   for (const r of rows) {
@@ -838,74 +823,25 @@ function table(rows) {
     const togo = t.upTo === Infinity ? null : (t.upTo + 1 - r.sales);
     const prevMax = t.n === 1 ? 0 : (t.n === 2 ? settings.t1max : settings.t2max);
     const span = t.upTo === Infinity ? 1 : (t.upTo - prevMax);
-    const done = t.upTo === Infinity ? 1 : Math.min(1, (r.sales - prevMax) / Math.max(1, span));
+    const done = t.upTo === Infinity ? 1 : Math.min(1, Math.max(0, (r.sales - prevMax) / Math.max(1, span)));
 
-    html += '<tr class="row' + (r.active ? '' : ' off') + '" data-code="' + esc(r.code) + '">' +
-      '<td class="acc">' + esc(r.account) + (r.active ? '' : ' <span class="hint">(өшірілген)</span>') + '</td>' +
-      '<td><span class="code">' + esc(r.code) + '</span></td>' +
+    html += '<tr' + (r.linked ? '' : ' class="off"') + '>' +
+      '<td class="acc">' + esc(r.rd) +
+        (r.linked ? '' : ' <span class="hint">(«РД» бетінде жоқ)</span>') + '</td>' +
+      '<td class="hint" style="color:var(--muted)">' + esc(r.region) + '</td>' +
+      '<td>' + (r.code ? '<span class="code">' + esc(r.code) + '</span>' : '—') + '</td>' +
       '<td class="num">' + num(r.sales) +
         '<div class="bar"><i style="width:' + (done * 100).toFixed(0) + '%"></i></div>' +
         (togo !== null && r.sales > 0 ? '<div class="togo">келесі деңгейге ' + num(togo) + '</div>' : '') +
       '</td>' +
       '<td><span class="tier t' + t.n + '">' + t.n + '-деңгей</span></td>' +
       '<td class="num pct">' + t.pct + '%</td>' +
-      '<td class="num money">' + (settings.price > 0 ? num(r.payout) + ' ₸' : '—') + '</td>' +
-      '<td class="chev">▾</td>' +
+      '<td class="num money">' + (r.payout > 0 ? num(r.payout) + ' ₸' : '—') + '</td>' +
       '</tr>';
   }
   return html + '</tbody></table>';
 }
 
-function bindRows(rows) {
-  const map = new Map(rows.map(r => [r.code, r]));
-  $('#tableBox').querySelectorAll('tr.row').forEach(tr => {
-    tr.addEventListener('click', () => toggle(tr, map.get(tr.dataset.code)));
-  });
-  if (openCode && map.has(openCode)) {
-    const tr = $('#tableBox').querySelector('tr.row[data-code="' + CSS.escape(openCode) + '"]');
-    if (tr) toggle(tr, map.get(openCode), true);
-  }
-}
-
-function toggle(tr, row, force) {
-  const next = tr.nextElementSibling;
-  if (next && next.classList.contains('leads') && !force) {
-    next.remove(); tr.classList.remove('open'); openCode = null; return;
-  }
-  $('#tableBox').querySelectorAll('tr.leads').forEach(e => e.remove());
-  $('#tableBox').querySelectorAll('tr.row.open').forEach(e => e.classList.remove('open'));
-
-  tr.classList.add('open');
-  openCode = row.code;
-
-  const link = LANDING + '?ref=' + encodeURIComponent(row.code);
-  const leads = row.leads.slice().reverse();
-
-  const box = document.createElement('tr');
-  box.className = 'leads';
-  box.innerHTML = '<td colspan="7"><div class="leadbox">' +
-    '<p class="note" style="margin:10px 0 12px">Сілтеме: <code>' + esc(link) + '</code> ' +
-    '<button class="btn small" type="button" data-copy="1">Көшіру</button>' +
-    (row.phone ? ' · телефон: ' + esc(row.phone) : '') + '</p>' +
-    (leads.length
-      ? '<table><thead><tr><th>Күні</th><th>Аты-жөні</th><th>Телефон</th><th>Сынып</th></tr></thead><tbody>' +
-        leads.map(l => '<tr><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.name) +
-          '</td><td>' + esc(l.phone) + '</td><td>' + esc(l.grade) + '</td></tr>').join('') +
-        '</tbody></table>'
-      : '<div class="empty">Бұл промокод бойынша әзірге 0 сатылым.</div>') +
-    '</div></td>';
-  tr.after(box);
-
-  const btn = box.querySelector('[data-copy]');
-  if (btn) btn.addEventListener('click', e => { e.stopPropagation(); copy(btn, link) });
-}
-
-function fmtDate(s) {
-  if (!s) return '';
-  const d = new Date(s);
-  if (isNaN(d)) return s;                      // таблицада мәтін болса — сол қалпында
-  return d.toLocaleString('ru-RU', { timeZone: 'Asia/Almaty', dateStyle: 'short', timeStyle: 'short' });
-}
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
