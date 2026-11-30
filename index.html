@@ -127,19 +127,23 @@ tbody tr.row.open{background:rgba(255,211,77,.09)}
   color:var(--muted);font-weight:800
 }
 .mats h3:first-child{margin-top:4px}
-.mats a.item{
-  display:flex;align-items:center;gap:12px;padding:11px 18px;text-decoration:none;color:inherit;
+.mats .item{
+  display:flex;align-items:center;gap:12px;padding:11px 18px;
   border-top:1px solid rgba(255,255,255,.06)
 }
-.mats a.item:hover{background:rgba(255,255,255,.055)}
+.mats .item:hover{background:rgba(255,255,255,.04)}
+.mats .nm-wrap{min-width:0}
+.mats .acts{margin-left:auto;display:flex;gap:7px;flex:none}
+.mats .acts a{text-decoration:none}
+.langs{display:flex;align-items:center;gap:8px;padding:14px 18px 4px;flex-wrap:wrap}
+.langs .hint{font-size:12px;color:var(--muted)}
 .mats .kind{
   flex:none;width:38px;height:28px;border-radius:7px;display:grid;place-items:center;
   font-size:10px;font-weight:800;letter-spacing:.3px;
   background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted)
 }
-.mats .nm{font-size:14px;font-weight:700}
-.mats .sub{font-size:12px;color:var(--muted);margin-top:2px}
-.mats .go{margin-left:auto;color:var(--muted);font-size:13px}
+.mats .nm{display:block;font-size:14px;font-weight:700}
+.mats .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 
 /* ---------- прогресс к цели ----------
    Одно значение против предела — это meter: одна шкала, один цвет.
@@ -169,6 +173,33 @@ tbody tr.row.open{background:rgba(255,211,77,.09)}
 .goal .state.done{background:rgba(47,212,122,.12);border-color:rgba(47,212,122,.4)}
 .goal .state .ic{font-size:17px;line-height:1}
 @media(max-width:620px){ .goal .hero b{font-size:42px} }
+
+/* ---------- рейтинг РД ----------
+   Сравнение величин — столбцы одной серии, поэтому цвет здесь ничего
+   не кодирует: он выделяет, а не различает. Лидер в акцентном цвете,
+   свой столбец обведён — чтобы себя найти, не вчитываясь в подписи. */
+.board{padding:18px 18px 10px;overflow-x:auto}
+.bars{display:flex;align-items:flex-end;gap:10px;min-height:150px;min-width:min-content}
+.bar-col{flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar-col .val{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar-col .stick{
+  width:100%;background:rgba(255,255,255,.14);border-radius:4px 4px 0 0;
+  min-height:3px;transition:height .4s ease
+}
+.bar-col.lead .stick{background:var(--yellow)}
+.bar-col.me .stick{box-shadow:inset 0 0 0 2px var(--blue)}
+.bar-col.me .val{color:var(--blue)}
+.bar-col.lead .val{color:var(--yellow)}
+.bar-col .who{
+  font-size:11px;color:var(--muted);text-align:center;line-height:1.3;
+  word-break:break-word;hyphens:auto
+}
+.bar-col .who b{display:block;color:var(--text);font-weight:700}
+.board .axis{
+  display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+  border-top:1px solid var(--line);margin-top:8px;padding-top:7px
+}
+.board .note{margin:10px 0 0}
 
 /* статус точкой И словом — не одним цветом */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
@@ -367,6 +398,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
       </div>
       <p class="note" id="tiersNote"></p>
     </div>
+  </section>
+
+  <!-- ------------------------------------------------ рейтинг -->
+  <section class="panel" id="boardPanel" hidden>
+    <h2>Барлық РД <span class="hint">сатылым саны бойынша</span></h2>
+    <div class="board" id="boardBox"></div>
   </section>
 
   <!-- ------------------------------------------------ материалы -->
@@ -612,60 +649,87 @@ function banner(b) {
 }
 
 /* ---------- материалы ----------
-   Файлы лежат в Google Дискте, здесь только ссылки: держать их копии
-   на сайте — значит разойтись с оригиналом при первой же правке. */
-const DRIVE = id => 'https://drive.google.com/file/d/' + id + '/view';
-const DOC = id => 'https://docs.google.com/document/d/' + id + '/edit';
-const FOLDER = id => 'https://drive.google.com/drive/folders/' + id;
+   Файлы лежат в Google Дискте, здесь только ссылки: держать копии
+   на сайте — значит разойтись с оригиналом при первой же правке.
+
+   У каждого материала два действия. «Ашу» — посмотреть в браузере.
+   «Жүктеу» — забрать файлом, чтобы переслать родителю в мессенджер,
+   где ссылка на Диск может и не открыться. */
+const DOC_OPEN  = id => 'https://docs.google.com/document/d/' + id + '/edit';
+const DOC_PDF   = id => 'https://docs.google.com/document/d/' + id + '/export?format=pdf';
+const FILE_OPEN = id => 'https://drive.google.com/file/d/' + id + '/view';
+const FILE_DOWN = id => 'https://drive.google.com/uc?export=download&id=' + id;
+const FOLDER    = id => 'https://drive.google.com/drive/folders/' + id;
 
 const MATERIALS = [
-  { group: 'Нұсқаулықтар · ҚАЗ', items: [
-    { nm: '1. Телефон арқылы тіркелу', kind: 'PDF', url: DRIVE('1vhdQjRbpYuSYCqBp43uUMRp3yB4cs8RU') },
-    { nm: '2. Компьютер арқылы тіркелу', kind: 'PDF', url: DRIVE('1UQsW9RoJNoPAChbuR0Zu7H0ayTDb6IdM') },
-    { nm: '3. Челленджді табу және алу', kind: 'PDF', url: DRIVE('15dSilGEDAiYUorSN3JYJzKADrmPWf0xr') },
-    { nm: '4. Тренингтер', kind: 'PDF', url: DRIVE('16sGcZvn0LrffBn2JXmZbIWQUb1UUH30l') },
-    { nm: '5. Іріктеу тестін тапсыру', kind: 'PDF', url: DRIVE('1WCoNcwAx4PpmB66aqHfT2pFzM7MyOOSB') },
-    { nm: '6. Жиі қойылатын сұрақтар', kind: 'PDF', url: DRIVE('1zZLJLm01MgvZNh1DIEd2EQPRkz2BwMLw') },
-    { nm: 'Барлығы бір құжатта', kind: 'DOC', url: DOC('1WfCEwVQW1E8GiwnYyYR8BordDIY0dg_0Tg25Its7KIA') },
-    { nm: 'Баннер · 3–4 сынып', kind: 'JPG', url: DRIVE('1_U0scf3FN738JJQkeAUtRGCIHXyRB0Un') }
-  ]},
-  { group: 'Инструкции · РУС', items: [
-    { nm: '1. Регистрация с телефона', kind: 'PDF', url: DRIVE('1Ym8DcQnbGf3ggcm5ZVbeGY12Bc4zAVtr') },
-    { nm: '2. Регистрация с компьютера', kind: 'PDF', url: DRIVE('1dNbUxbO8AbcQjzHAuVQA5YZWhIRNVc91') },
-    { nm: '3. Как найти и получить челлендж', kind: 'PDF', url: DRIVE('11kFCwMaTZqlAy9_RUg6zar7MGzOEbB9x') },
-    { nm: '4. Тренинги', kind: 'PDF', url: DRIVE('12n8snh8T7kD86TonLAW67qcWTGK99HPg') },
-    { nm: '5. Как сдать отборочный тест', kind: 'PDF', url: DRIVE('1buRFAnDsdzO3CyG55PJvsdmsZ-zVo4zi') },
-    { nm: '6. Частые вопросы', kind: 'PDF', url: DRIVE('1jv5EpS571MKejWSDN-80Dvzr-35qoBlf') },
-    { nm: 'Всё в одном документе', kind: 'DOC', url: DOC('1EUirjQ2q6GhTQaqFLnPNoURpNKGQN8xu-avsvgSpMhY') },
-    { nm: 'Баннер · 3–4 класс', kind: 'JPG', url: DRIVE('1_dVEUI635jV-wBeNlDz-G2uJP7ORAIiq') }
+  { group: 'Нұсқаулықтар', items: [
+    { nm: 'Толық нұсқаулық', sub: 'барлық қадам бір құжатта',
+      lang: 'kk', kind: 'DOC', doc: '1WfCEwVQW1E8GiwnYyYR8BordDIY0dg_0Tg25Its7KIA' },
+    { nm: 'Полная инструкция', sub: 'все шаги в одном документе',
+      lang: 'ru', kind: 'DOC', doc: '1EUirjQ2q6GhTQaqFLnPNoURpNKGQN8xu-avsvgSpMhY' }
   ]},
   { group: 'Презентация', items: [
-    { nm: 'ALTYN ASYQ — қадамдық нұсқаулық', sub: 'ҚАЗ', kind: 'PDF', url: DRIVE('1oVWUIf3j4-6aFsRg1lcetZoSFIy9VHBb') },
-    { nm: 'ALTYN ASYQ — пошаговая инструкция', sub: 'РУС', kind: 'PDF', url: DRIVE('1v_HEbIkCprVVq6KmAsO-_UtRy0ZccZYI') }
+    { nm: 'ALTYN ASYQ — қадамдық нұсқаулық', lang: 'kk', kind: 'PDF',
+      file: '1oVWUIf3j4-6aFsRg1lcetZoSFIy9VHBb' },
+    { nm: 'ALTYN ASYQ — пошаговая инструкция', lang: 'ru', kind: 'PDF',
+      file: '1v_HEbIkCprVVq6KmAsO-_UtRy0ZccZYI' }
+  ]},
+  { group: 'Баннер', items: [
+    { nm: 'Баннер · 3–4 сынып', lang: 'kk', kind: 'JPG',
+      file: '1_U0scf3FN738JJQkeAUtRGCIHXyRB0Un' },
+    { nm: 'Баннер · 3–4 класс', lang: 'ru', kind: 'JPG',
+      file: '1_dVEUI635jV-wBeNlDz-G2uJP7ORAIiq' }
   ]},
   { group: 'Сатуға көмек', items: [
-    { nm: 'Сату скрипті', kind: 'DOCX', url: DRIVE('135bO19k0nODtrl6oEqg7hFbJyjQFUcUi') },
-    { nm: 'Ата-аналарға арналған FAQ', kind: 'DOCX', url: DRIVE('1AoYeiZkoM3QmWnUiOjhajIgyUNAjBbBp') },
-    { nm: 'Таратуға арналған мәтін', kind: 'DOC', url: DOC('1vlpQg38uPe3dFe1ytuQcmnJB0DpnhjNcX2CUpmGqk-Y') },
-    { nm: 'Видео және баннерлер', sub: 'бума', kind: 'ПАПКА', url: FOLDER('1j5Pz7oSqelDrQkiTqXdPWG2_cmjq-L-Z') }
-  ]},
-  { group: 'Барлық материалдар', items: [
-    { nm: 'Нұсқаулықтар мен презентация', sub: 'бума', kind: 'ПАПКА', url: FOLDER('15pssfhpPHNr6WPlEEsvHSvczFpn_IAQ9') },
-    { nm: 'Сату материалдары', sub: 'бума', kind: 'ПАПКА', url: FOLDER('1HUoGsZMjzTRx2B8aAh1r5Ie3KJX7m6kb') }
+    { nm: 'Сату скрипті', kind: 'DOCX', file: '135bO19k0nODtrl6oEqg7hFbJyjQFUcUi' },
+    { nm: 'Ата-аналарға арналған FAQ', kind: 'DOCX', file: '1AoYeiZkoM3QmWnUiOjhajIgyUNAjBbBp' },
+    { nm: 'Таратуға арналған мәтін', kind: 'DOC', doc: '1vlpQg38uPe3dFe1ytuQcmnJB0DpnhjNcX2CUpmGqk-Y' },
+    { nm: 'Видео және баннерлер', sub: 'бума', kind: 'БУМА', folder: '1j5Pz7oSqelDrQkiTqXdPWG2_cmjq-L-Z' }
   ]}
 ];
 
+const LANG_KEY = 'zerdeli_mats_lang';
+let matsLang = (() => {
+  try { return localStorage.getItem(LANG_KEY) || 'kk' } catch (_) { return 'kk' }
+})();
+
 function renderMaterials() {
-  $('#matsBox').innerHTML = MATERIALS.map(g =>
-    '<h3>' + esc(g.group) + '</h3>' +
-    g.items.map(it =>
-      '<a class="item" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
+  const openUrl = it => it.doc ? DOC_OPEN(it.doc) : it.folder ? FOLDER(it.folder) : FILE_OPEN(it.file);
+  const downUrl = it => it.doc ? DOC_PDF(it.doc) : it.folder ? null : FILE_DOWN(it.file);
+
+  const groups = MATERIALS.map(g => {
+    // Материалы без языка — общие, их показываем всегда.
+    const items = g.items.filter(it => !it.lang || it.lang === matsLang);
+    if (!items.length) return '';
+    return '<h3>' + esc(g.group) + '</h3>' + items.map(it =>
+      '<div class="item">' +
         '<span class="kind">' + esc(it.kind) + '</span>' +
-        '<span><span class="nm">' + esc(it.nm) + '</span>' +
+        '<span class="nm-wrap"><span class="nm">' + esc(it.nm) + '</span>' +
         (it.sub ? '<span class="sub">' + esc(it.sub) + '</span>' : '') + '</span>' +
-        '<span class="go">↗</span>' +
-      '</a>').join('')
-  ).join('');
+        '<span class="acts">' +
+          '<a class="btn small" href="' + esc(openUrl(it)) + '" target="_blank" rel="noopener">Ашу</a>' +
+          (downUrl(it)
+            ? '<a class="btn small" href="' + esc(downUrl(it)) + '">Жүктеу</a>'
+            : '') +
+        '</span>' +
+      '</div>').join('');
+  }).join('');
+
+  $('#matsBox').innerHTML =
+    '<div class="langs">' +
+      ['kk', 'ru'].map(l =>
+        '<button class="btn small' + (l === matsLang ? ' main' : '') + '" data-lang="' + l + '">' +
+        (l === 'kk' ? 'ҚАЗ' : 'РУС') + '</button>').join('') +
+      '<span class="hint">тілді таңдаңыз</span>' +
+    '</div>' + groups;
+
+  $('#matsBox').querySelectorAll('button[data-lang]').forEach(b => {
+    b.addEventListener('click', () => {
+      matsLang = b.dataset.lang;
+      try { localStorage.setItem(LANG_KEY, matsLang) } catch (_) {}
+      renderMaterials();
+    });
+  });
 }
 
 $('#mats').addEventListener('click', () => {
@@ -766,6 +830,8 @@ function renderAdmin(rows) {
     : '<div class="state"><b>Деректер жоқ</b>' +
       '«РД» бетіне жол қосыңыз немесе жоғарыдан аккаунт қосыңыз.</div>';
 
+  // Админу та же картинка, что видят РД, — чтобы понимать, что им показано.
+  renderBoard(rows.map(r => ({ rd: r.rd, region: r.region, code: r.code, sales: r.sales })), null);
   renderAccounts();
 }
 
@@ -933,6 +999,8 @@ function renderMine(row) {
 
   const btn = $('#copyLink');
   if (btn) btn.addEventListener('click', () => copy(btn, link));
+
+  renderBoard(data.board, row.code);
 }
 
 /**
@@ -1008,6 +1076,47 @@ async function copy(btn, text) {
     btn.textContent = 'Көшірілді ✓';
     setTimeout(() => { btn.textContent = old }, 1600);
   } catch (_) {}
+}
+
+/**
+ * Рейтинг всех РД столбцами: регион снизу, число продаж сверху.
+ *
+ * Серия одна, поэтому цветом ничего не кодируем — он только выделяет:
+ * лидер акцентом, свой столбец обводкой. Высота считается от лучшего
+ * результата, а не от цели: цель у всех одна и при нулях шкала схлопнется.
+ */
+function renderBoard(board, myCode) {
+  const panel = $('#boardPanel');
+  if (!board || !board.length) { panel.hidden = true; return }
+  panel.hidden = false;
+
+  const rows = board.slice().sort((a, b) =>
+    toNum(b.sales) - toNum(a.sales) ||
+    String(a.rd || '').localeCompare(String(b.rd || ''), 'kk'));
+
+  const max = Math.max(1, ...rows.map(r => toNum(r.sales)));
+  const best = toNum(rows[0].sales);
+
+  // Регион длинный: «Шығыс Қазақстан облысы» в подпись столбца не влезет.
+  const short = r => String(r.region || '')
+    .replace(/\s*облысы/gi, '').replace(/\s*қаласы/gi, '').split(',')[0].trim()
+    || String(r.rd || '').split(' ')[0];
+
+  $('#boardBox').innerHTML =
+    '<div class="bars">' + rows.map(r => {
+      const v = toNum(r.sales);
+      const lead = best > 0 && v === best;
+      const me = myCode && r.code === myCode;
+      return '<div class="bar-col' + (lead ? ' lead' : '') + (me ? ' me' : '') + '">' +
+        '<span class="val">' + num(v) + '</span>' +
+        '<span class="stick" style="height:' + Math.max(3, v / max * 120) + 'px"></span>' +
+        '<span class="who">' + (lead ? '<b>♕ ' + esc(short(r)) + '</b>' : esc(short(r))) +
+          (me ? '<b>сіз</b>' : '') + '</span>' +
+      '</div>';
+    }).join('') + '</div>' +
+    '<p class="note">' + (best > 0
+      ? 'Көшбасшы — <b>' + esc(rows[0].rd || short(rows[0])) + '</b>, ' + num(best) + ' сатылым.'
+      : 'Әзірге сатылым жоқ — бәрінде нөл.') + '</p>';
 }
 
 /* ---------- ортақ ---------- */
