@@ -120,6 +120,27 @@ tbody tr.row.open{background:rgba(255,211,77,.09)}
 .togo{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:5px}
 .chev{color:var(--muted);font-size:12px}
 
+/* ---------- материалы ---------- */
+.mats{padding:6px 0 10px}
+.mats h3{
+  margin:16px 18px 8px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--muted);font-weight:800
+}
+.mats h3:first-child{margin-top:4px}
+.mats a.item{
+  display:flex;align-items:center;gap:12px;padding:11px 18px;text-decoration:none;color:inherit;
+  border-top:1px solid rgba(255,255,255,.06)
+}
+.mats a.item:hover{background:rgba(255,255,255,.055)}
+.mats .kind{
+  flex:none;width:38px;height:28px;border-radius:7px;display:grid;place-items:center;
+  font-size:10px;font-weight:800;letter-spacing:.3px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted)
+}
+.mats .nm{font-size:14px;font-weight:700}
+.mats .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.mats .go{margin-left:auto;color:var(--muted);font-size:13px}
+
 /* ---------- прогресс к цели ----------
    Одно значение против предела — это meter: одна шкала, один цвет.
    Уровни показаны засечками и подписями, а не разными цветами:
@@ -262,6 +283,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
     <div class="tools">
       <span class="who" id="who"></span>
       <span class="stamp" id="stamp"></span>
+      <button class="btn small" id="mats">Қолданбалар</button>
       <button class="btn small" id="toPwd">Пароль</button>
       <button class="btn small" id="logout">Шығу</button>
       <button class="btn main" id="reload">Жаңарту</button>
@@ -345,6 +367,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;lin
       </div>
       <p class="note" id="tiersNote"></p>
     </div>
+  </section>
+
+  <!-- ------------------------------------------------ материалы -->
+  <section class="panel" id="matsPanel" hidden>
+    <h2>Қолданбалар <span class="hint">«Алтын Асық» материалдары</span></h2>
+    <div class="mats" id="matsBox"></div>
   </section>
 
   <!-- ------------------------------------------------ сатылымдар -->
@@ -582,6 +610,70 @@ function banner(b) {
     ? '<div class="banner ' + (b.kind || '') + '">' + b.text + '</div>'
     : '';
 }
+
+/* ---------- материалы ----------
+   Файлы лежат в Google Дискте, здесь только ссылки: держать их копии
+   на сайте — значит разойтись с оригиналом при первой же правке. */
+const DRIVE = id => 'https://drive.google.com/file/d/' + id + '/view';
+const DOC = id => 'https://docs.google.com/document/d/' + id + '/edit';
+const FOLDER = id => 'https://drive.google.com/drive/folders/' + id;
+
+const MATERIALS = [
+  { group: 'Нұсқаулықтар · ҚАЗ', items: [
+    { nm: '1. Телефон арқылы тіркелу', kind: 'PDF', url: DRIVE('1vhdQjRbpYuSYCqBp43uUMRp3yB4cs8RU') },
+    { nm: '2. Компьютер арқылы тіркелу', kind: 'PDF', url: DRIVE('1UQsW9RoJNoPAChbuR0Zu7H0ayTDb6IdM') },
+    { nm: '3. Челленджді табу және алу', kind: 'PDF', url: DRIVE('15dSilGEDAiYUorSN3JYJzKADrmPWf0xr') },
+    { nm: '4. Тренингтер', kind: 'PDF', url: DRIVE('16sGcZvn0LrffBn2JXmZbIWQUb1UUH30l') },
+    { nm: '5. Іріктеу тестін тапсыру', kind: 'PDF', url: DRIVE('1WCoNcwAx4PpmB66aqHfT2pFzM7MyOOSB') },
+    { nm: '6. Жиі қойылатын сұрақтар', kind: 'PDF', url: DRIVE('1zZLJLm01MgvZNh1DIEd2EQPRkz2BwMLw') },
+    { nm: 'Барлығы бір құжатта', kind: 'DOC', url: DOC('1WfCEwVQW1E8GiwnYyYR8BordDIY0dg_0Tg25Its7KIA') },
+    { nm: 'Баннер · 3–4 сынып', kind: 'JPG', url: DRIVE('1_U0scf3FN738JJQkeAUtRGCIHXyRB0Un') }
+  ]},
+  { group: 'Инструкции · РУС', items: [
+    { nm: '1. Регистрация с телефона', kind: 'PDF', url: DRIVE('1Ym8DcQnbGf3ggcm5ZVbeGY12Bc4zAVtr') },
+    { nm: '2. Регистрация с компьютера', kind: 'PDF', url: DRIVE('1dNbUxbO8AbcQjzHAuVQA5YZWhIRNVc91') },
+    { nm: '3. Как найти и получить челлендж', kind: 'PDF', url: DRIVE('11kFCwMaTZqlAy9_RUg6zar7MGzOEbB9x') },
+    { nm: '4. Тренинги', kind: 'PDF', url: DRIVE('12n8snh8T7kD86TonLAW67qcWTGK99HPg') },
+    { nm: '5. Как сдать отборочный тест', kind: 'PDF', url: DRIVE('1buRFAnDsdzO3CyG55PJvsdmsZ-zVo4zi') },
+    { nm: '6. Частые вопросы', kind: 'PDF', url: DRIVE('1jv5EpS571MKejWSDN-80Dvzr-35qoBlf') },
+    { nm: 'Всё в одном документе', kind: 'DOC', url: DOC('1EUirjQ2q6GhTQaqFLnPNoURpNKGQN8xu-avsvgSpMhY') },
+    { nm: 'Баннер · 3–4 класс', kind: 'JPG', url: DRIVE('1_dVEUI635jV-wBeNlDz-G2uJP7ORAIiq') }
+  ]},
+  { group: 'Презентация', items: [
+    { nm: 'ALTYN ASYQ — қадамдық нұсқаулық', sub: 'ҚАЗ', kind: 'PDF', url: DRIVE('1oVWUIf3j4-6aFsRg1lcetZoSFIy9VHBb') },
+    { nm: 'ALTYN ASYQ — пошаговая инструкция', sub: 'РУС', kind: 'PDF', url: DRIVE('1v_HEbIkCprVVq6KmAsO-_UtRy0ZccZYI') }
+  ]},
+  { group: 'Сатуға көмек', items: [
+    { nm: 'Сату скрипті', kind: 'DOCX', url: DRIVE('135bO19k0nODtrl6oEqg7hFbJyjQFUcUi') },
+    { nm: 'Ата-аналарға арналған FAQ', kind: 'DOCX', url: DRIVE('1AoYeiZkoM3QmWnUiOjhajIgyUNAjBbBp') },
+    { nm: 'Таратуға арналған мәтін', kind: 'DOC', url: DOC('1vlpQg38uPe3dFe1ytuQcmnJB0DpnhjNcX2CUpmGqk-Y') },
+    { nm: 'Видео және баннерлер', sub: 'бума', kind: 'ПАПКА', url: FOLDER('1j5Pz7oSqelDrQkiTqXdPWG2_cmjq-L-Z') }
+  ]},
+  { group: 'Барлық материалдар', items: [
+    { nm: 'Нұсқаулықтар мен презентация', sub: 'бума', kind: 'ПАПКА', url: FOLDER('15pssfhpPHNr6WPlEEsvHSvczFpn_IAQ9') },
+    { nm: 'Сату материалдары', sub: 'бума', kind: 'ПАПКА', url: FOLDER('1HUoGsZMjzTRx2B8aAh1r5Ie3KJX7m6kb') }
+  ]}
+];
+
+function renderMaterials() {
+  $('#matsBox').innerHTML = MATERIALS.map(g =>
+    '<h3>' + esc(g.group) + '</h3>' +
+    g.items.map(it =>
+      '<a class="item" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
+        '<span class="kind">' + esc(it.kind) + '</span>' +
+        '<span><span class="nm">' + esc(it.nm) + '</span>' +
+        (it.sub ? '<span class="sub">' + esc(it.sub) + '</span>' : '') + '</span>' +
+        '<span class="go">↗</span>' +
+      '</a>').join('')
+  ).join('');
+}
+
+$('#mats').addEventListener('click', () => {
+  const panel = $('#matsPanel');
+  if (panel.hidden) renderMaterials();
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 /* ---------- деңгей ---------- */
 function tierOf(sales) {
