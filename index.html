@@ -805,6 +805,7 @@ function buildRows() {
     const own = r.payout !== null && r.payout !== undefined && r.payout !== '';
     return {
       rt: rt,
+      market: r.market || null,
       rd: String(r.rd || '').trim() || '—',
       region: String(r.region || '').trim(),
       code: String(r.code || '').trim(),
@@ -1161,13 +1162,21 @@ function goalMeter(row) {
       '<span>Мақсатқа <b>' + num(goal - sales) + '</b> сатылым қалды. ' +
       'Қазір ' + row.tier.pct + '% бойынша есептеледі.</span></div>';
 
+  const market = row.market && (row.market.schools || row.market.pupils34)
+    ? '<p class="note" style="margin:12px 0 0">Аймағыңызда ' +
+      (row.market.schools ? '<b>' + num(row.market.schools) + '</b> мектеп' : '') +
+      (row.market.schools && row.market.pupils34 ? ', ' : '') +
+      (row.market.pupils34 ? '3–4 сыныпта <b>' + num(row.market.pupils34) + '</b> оқушы' : '') +
+      '. Жоспар — ' + num(goal) + ' сатылым.</p>'
+    : '';
+
   return '<div class="goal">' +
     '<div class="hero"><b>' + num(sales) + '</b><span>сатылым</span></div>' +
     '<div class="of">мақсат — ' + num(goal) + '</div>' +
     '<div class="meter"><i class="' + (done ? 'done' : '') + '" style="width:' +
       at(sales).toFixed(1) + '%"></i>' + ticks + '</div>' +
     '<div class="scale">' + labels + '</div>' +
-    state +
+    state + market +
   '</div>';
 }
 
